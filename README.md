@@ -67,6 +67,10 @@ rule it applies, and have it audited.
 * **Amendments and repairs** are separate signed records. The original never changes.
 * **Background upload** in device order whenever there is signal.
 
+<p align="center">
+  <img src="docs/images/app-screens-2.png" alt="Writing an inspection with its segments and deviations, a detail fracture with the 213.113 remedial action, and the list of signed records" width="80%">
+</p>
+
 **In the office (server and roadmaster dashboard)**
 
 * **Map** of every segment coloured by inspection status, open defects, slow

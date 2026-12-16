@@ -68,6 +68,7 @@ jobs:
           awk -v v="$version" '
             $0 ~ "^## \\[" v "\\]" { on = 1; next }
             on && /^## \[/ { exit }
+            on && /^\[[^]]+\]: / { next }
             on { print }
           ' CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
