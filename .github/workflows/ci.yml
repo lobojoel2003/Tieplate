@@ -115,6 +115,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
+      - name: Cache Robolectric runtime jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Lint, test and build
         run: .github/scripts/gradle.sh :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
       - name: Test report
