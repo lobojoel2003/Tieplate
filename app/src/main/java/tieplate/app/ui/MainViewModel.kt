@@ -2,6 +2,7 @@ package tieplate.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tieplate.app.AppContainer
 import tieplate.app.data.ApiClient
 import tieplate.app.data.LocalRecord
@@ -147,8 +149,19 @@ class MainViewModel(
 
     // ------------------------------------------------------------------ session
 
+    /** Loads the fictional demo railroad and its signed history, then signs in; the Run screen opens with everything ready. */
     fun startDemo() =
         viewModelScope.launch {
+            repo.saveReference(DemoRailroad.reference)
+            if (records.value.isEmpty()) {
+                val today = LocalDate.now(c.clock.withZone(ZoneId.of(DemoRailroad.railroad.timezone)))
+                val history =
+                    withContext(Dispatchers.Default) {
+                        DemoHistory(today, SigningKey.generate(), SigningKey.generate(), versionLabel).generate()
+                    }
+                repo.storeDemo(history)
+            }
+            simulate.value = true
             c.settings.save(
                 Session(
                     mode = Session.Mode.DEMO,
@@ -161,18 +174,6 @@ class MainViewModel(
                     railroadName = DemoRailroad.railroad.name,
                 ),
             )
-            repo.saveReference(DemoRailroad.reference)
-            if (records.value.isEmpty()) {
-                val history =
-                    DemoHistory(
-                        LocalDate.now(c.clock.withZone(ZoneId.of(DemoRailroad.railroad.timezone))),
-                        SigningKey.generate(),
-                        SigningKey.generate(),
-                        versionLabel,
-                    )
-                repo.storeDemo(history.generate())
-            }
-            simulate.value = true
         }
 
     fun login(

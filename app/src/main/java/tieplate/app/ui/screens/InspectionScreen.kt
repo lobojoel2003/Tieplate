@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -92,6 +94,19 @@ fun InspectionScreen(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = { IconButton(onClick = { confirmDiscard = true }) { Icon(Icons.Filled.Delete, "Discard draft") } },
             )
+        },
+        bottomBar = {
+            Surface(shadowElevation = 8.dp) {
+                Button(
+                    onClick = onReview,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                            .height(56.dp),
+                ) { Text("Review and sign") }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onAddDefect, icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Defect") })
@@ -206,8 +221,6 @@ fun InspectionScreen(
                     minLines = 2,
                     placeholder = { Text(if (draft.deviations.isEmpty()) "No exceptions taken." else "Optional") },
                 )
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = onReview, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Review and sign") }
             }
         }
     }
