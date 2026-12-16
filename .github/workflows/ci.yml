@@ -89,7 +89,7 @@ jobs:
         with:
           check_name: Core and server test report
           report_paths: "**/build/test-results/test/TEST-*.xml"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: core-server-test-reports
@@ -97,7 +97,7 @@ jobs:
             core/build/reports/tests
             server/build/reports/tests
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tieplate-server-dist
           path: server/build/distributions/*.zip
@@ -125,15 +125,15 @@ jobs:
           report_paths: "app/build/test-results/**/TEST-*.xml"
       - name: Record screenshots
         run: .github/scripts/gradle.sh :app:recordRoborazziDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tieplate-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-screenshots
           path: app/build/outputs/roborazzi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-reports
@@ -178,7 +178,7 @@ jobs:
         with:
           check_name: Android emulator test report
           report_paths: "app/build/outputs/androidTest-results/connected/**/TEST-*.xml"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-emulator-reports
