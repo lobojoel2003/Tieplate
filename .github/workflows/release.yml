@@ -212,6 +212,8 @@ jobs:
             org.opencontainers.image.description=Track inspection records for short line railroads
             org.opencontainers.image.licenses=AGPL-3.0-only
       - uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           push: true
@@ -229,20 +231,20 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - name: Download build outputs
-        id: download
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-      - name: Download build outputs (retry)
-        if: steps.download.outcome == 'failure'
-        run: sleep 30
-      - if: steps.download.outcome == 'failure'
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only the named artifacts: docker/build-push-action also uploads a build record that is not a zip.
+          for attempt in 1 2 3; do
+            rm -rf dist
+            gh run download "${{ github.run_id }}" --repo "${{ github.repository }}" -n notes -n android -n server --dir dist && break
+            echo "Download failed (attempt ${attempt}); retrying in 20 s"
+            sleep 20
+          done
+          ls -R dist
       - name: Assemble assets and notes
         run: |
           v="${{ needs.prepare.outputs.version }}"
