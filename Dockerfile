@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build -----------------------------------------------------------------
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle gradle
@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.gradle \
     ./gradlew :server:installDist -Ptieplate.skipAndroid=true --no-daemon --console=plain
 
 # ---- Run -------------------------------------------------------------------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 LABEL org.opencontainers.image.source="https://github.com/lobojoel2003/Tieplate" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 RUN groupadd --system --gid 10001 tieplate && useradd --system --uid 10001 --gid tieplate --home /opt/tieplate tieplate
