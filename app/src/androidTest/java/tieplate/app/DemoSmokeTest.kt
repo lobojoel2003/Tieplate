@@ -45,8 +45,11 @@ class DemoSmokeTest {
         }
     }
 
+    /** Taps [text], scrolling to it first when it sits in a scrolling container. */
     private fun tap(text: String) {
-        compose.onNodeWithText(text).performScrollTo().performClick()
+        val node = compose.onNodeWithText(text)
+        runCatching { node.performScrollTo() }
+        node.performClick()
         compose.waitForIdle()
     }
 
