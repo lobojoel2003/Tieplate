@@ -20,18 +20,25 @@
 2. Move the `[Unreleased]` notes in `CHANGELOG.md` under a new
    `## [X.Y.Z] - YYYY-MM-DD` heading and update the links at the bottom.
 3. If the Part 213 rules changed, bump `DefectCatalog.VERSION`.
-4. Commit to `main`, then tag and push:
+4. Merge to `main`.
 
-   ```bash
-   git tag -a vX.Y.Z -m "Tieplate X.Y.Z"
-   git push origin vX.Y.Z
-   ```
-
-The [release workflow](.github/workflows/release.yml) refuses a tag that does
-not match `gradle.properties` or has no changelog section. It then runs the
-tests, builds and signs the APK and app bundle, packages the server, pushes the
+That is all. On every push to `main` the [release workflow](.github/workflows/release.yml)
+reads the version; when no tag `vX.Y.Z` exists for it yet, it runs the tests,
+builds and signs the APK and app bundle, packages the server, pushes the
 container image to `ghcr.io/<owner>/tieplate-server` (tags `X.Y.Z`, `X.Y` and
-`latest`), and publishes a GitHub release with `SHA256SUMS`.
+`latest`), and only then creates the tag and the GitHub release with
+`SHA256SUMS`. A push to `main` without a version bump releases nothing.
+
+You can also release by pushing the tag yourself:
+
+```bash
+git tag -a vX.Y.Z -m "Tieplate X.Y.Z"
+git push origin vX.Y.Z
+```
+
+The workflow refuses a tag that does not match `gradle.properties`, and a
+version with no section in `CHANGELOG.md`. To rebuild an existing release, run
+the workflow by hand (Actions → Release → Run workflow) with its tag.
 
 ## Android signing
 

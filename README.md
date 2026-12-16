@@ -165,12 +165,12 @@ TIEPLATE_DEMO=true ./gradlew :server:run -Ptieplate.skipAndroid=true
 Tieplate follows [Semantic Versioning](https://semver.org). The version lives in
 one place, `tieplate.version` in [`gradle.properties`](gradle.properties); CI
 adds its run number as the build number, and every build shows
-`version (build N, commit)`. Pushing a tag `vX.Y.Z` runs the
-[release workflow](.github/workflows/release.yml), which tests everything,
-publishes the APK, the app bundle, the server distribution and checksums to
-[GitHub Releases](https://github.com/lobojoel2003/Tieplate/releases), and pushes
-the container image to `ghcr.io/lobojoel2003/tieplate-server`. See
-[RELEASING.md](RELEASING.md) and [CHANGELOG.md](CHANGELOG.md).
+`version (build N, commit)`. When a new version reaches `main` (or a tag
+`vX.Y.Z` is pushed), the [release workflow](.github/workflows/release.yml) tests
+everything, publishes the APK, the app bundle, the server distribution and
+checksums to [GitHub Releases](https://github.com/lobojoel2003/Tieplate/releases),
+pushes the container image to `ghcr.io/lobojoel2003/tieplate-server`, and tags
+the commit. See [RELEASING.md](RELEASING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Limits and next steps
 
