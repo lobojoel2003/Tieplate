@@ -233,14 +233,14 @@ jobs:
       - name: Download build outputs
         id: download
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist
       - name: Download build outputs (retry)
         if: steps.download.outcome == 'failure'
         run: sleep 30
       - if: steps.download.outcome == 'failure'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist
       - name: Assemble assets and notes
