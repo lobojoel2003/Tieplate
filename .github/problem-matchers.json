@@ -1,0 +1,30 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "kotlinc",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^e: file://(.+?):(\\d+):(\\d+) (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        }
+      ]
+    },
+    {
+      "owner": "ktlint-detekt",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^(/[^:]+\\.kts?):(\\d+):(\\d+): (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        }
+      ]
+    }
+  ]
+}

@@ -24,9 +24,10 @@ class DemoSmokeTest {
     private val compose = createAndroidComposeRule<MainActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain
-        .outerRule(GrantPermissionRule.grant(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-        .around(compose)
+    val rules: RuleChain =
+        RuleChain
+            .outerRule(GrantPermissionRule.grant(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            .around(compose)
 
     @Test
     fun demoInspectionCanBeSigned() {

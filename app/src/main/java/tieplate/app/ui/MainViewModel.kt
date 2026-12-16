@@ -215,10 +215,14 @@ class MainViewModel(
 
     // ------------------------------------------------------------------ drafts
 
-    fun startInspection() =
+    /** Starts a draft at the current milepost (or reuses the open one) and calls [onReady] once it is saved. */
+    fun startInspection(onReady: () -> Unit) =
         viewModelScope.launch {
             val ref = reference.value ?: return@launch
-            draft.value?.let { return@launch }
+            if (draft.value != null) {
+                onReady()
+                return@launch
+            }
             val h = here.value
             val lineId = h.location?.lineId ?: ref.lines.first().id
             val mp = h.location?.milepost?.thousandths ?: ref.segments.first { it.lineId == lineId }.fromMp
@@ -233,6 +237,8 @@ class MainViewModel(
                     tracksTraversed = listOf("Main"),
                 ),
             )
+            draft.first { it != null }
+            onReady()
         }
 
     fun updateDraft(transform: (InspectionDraft) -> InspectionDraft) =
@@ -250,14 +256,11 @@ class MainViewModel(
             d.copy(toMp = to, segmentIds = coveredSegments(ref, d.copy(toMp = to)).map { it.id }.ifEmpty { d.segmentIds })
         }
 
+    /** Segments the run has covered end to end on the tracks traversed, counted the same way as the server. */
     fun coveredSegments(
         ref: ReferenceData,
         d: InspectionDraft,
-    ): List<TrackSegment> {
-        val lo = minOf(d.fromMp, d.toMp)
-        val hi = maxOf(d.fromMp, d.toMp)
-        return ref.segments.filter { it.lineId == d.lineId && it.trackName in d.tracksTraversed && it.fromMp < hi && it.toMp > lo }
-    }
+    ): List<TrackSegment> = d.tracksTraversed.flatMap { track -> TrackState.segmentsCovered(ref.segments, d.lineId, track, d.fromMp, d.toMp) }
 
     fun newDeviation(code: String): DraftDeviation {
         val loc = here.value.location

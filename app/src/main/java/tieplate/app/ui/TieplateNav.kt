@@ -3,13 +3,16 @@ package tieplate.app.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Train
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -86,9 +89,10 @@ fun TieplateNav(vm: MainViewModel) {
     NavHost(nav, startDestination = "tabs") {
         composable("tabs") { MainTabs(vm, nav) }
         composable("inspection") {
+            // The draft is saved before this screen opens; it is gone only after discard or signing.
             val d =
                 draft ?: run {
-                    LaunchedEffect(Unit) { nav.popBackStack() }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     return@composable
                 }
             val here by vm.here.collectAsState()
@@ -262,10 +266,7 @@ private fun MainTabs(
                     sync,
                     draft != null,
                     draft?.deviations?.size ?: 0,
-                    onStart = {
-                        vm.startInspection()
-                        nav.navigate("inspection")
-                    },
+                    onStart = { vm.startInspection { nav.navigate("inspection") } },
                     onSync = { vm.syncNow() },
                     onDefect = { d -> nav.navigate("record/${d.recordId}") },
                     contentPadding = pad,
