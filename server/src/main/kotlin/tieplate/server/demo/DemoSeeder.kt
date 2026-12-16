@@ -8,7 +8,7 @@ import tieplate.server.db.Db
 import tieplate.server.db.Keys
 import tieplate.server.db.Railroads
 import tieplate.server.db.Reference
-import tieplate.server.db.Role
+import tieplate.core.api.Role
 import tieplate.server.db.Users
 import tieplate.server.service.LedgerService
 import java.time.Clock

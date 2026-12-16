@@ -39,6 +39,15 @@ import kotlinx.io.readByteArray
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import org.slf4j.event.Level
+import tieplate.core.api.ErrorDto
+import tieplate.core.api.LoginRequest
+import tieplate.core.api.LoginResponse
+import tieplate.core.api.PhotoReceipt
+import tieplate.core.api.PushRequest
+import tieplate.core.api.RecordsPage
+import tieplate.core.api.RegisterKeyRequest
+import tieplate.core.api.RegisterKeyResponse
+import tieplate.core.api.UserDto
 import tieplate.core.ledger.Ed25519
 import tieplate.core.ledger.Hashing
 import tieplate.core.ledger.Records
@@ -54,7 +63,7 @@ import tieplate.server.db.Keys
 import tieplate.server.db.NotFoundException
 import tieplate.server.db.Railroads
 import tieplate.server.db.Reference
-import tieplate.server.db.Role
+import tieplate.core.api.Role
 import tieplate.server.db.Tokens
 import tieplate.server.db.User
 import tieplate.server.db.Users

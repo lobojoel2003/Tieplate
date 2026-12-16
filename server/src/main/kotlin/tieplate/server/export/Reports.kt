@@ -13,7 +13,7 @@ import tieplate.core.units.Milepost
 import tieplate.server.BuildInfo
 import tieplate.server.service.Compliance
 import tieplate.server.service.LedgerReport
-import tieplate.server.service.StoredRecord
+import tieplate.core.api.StoredRecord
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate

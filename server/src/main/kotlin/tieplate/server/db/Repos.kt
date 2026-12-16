@@ -1,6 +1,6 @@
 package tieplate.server.db
 
-import kotlinx.serialization.Serializable
+import tieplate.core.api.Role
 import tieplate.core.ledger.Ed25519
 import tieplate.core.ledger.Hashing
 import tieplate.core.lrs.CalibrationPoint
@@ -19,9 +19,6 @@ import java.sql.ResultSet
 import java.time.Instant
 import java.util.Base64
 import java.util.UUID
-
-@Serializable
-enum class Role { INSPECTOR, ROADMASTER, ADMIN }
 
 data class User(
     val id: UUID,

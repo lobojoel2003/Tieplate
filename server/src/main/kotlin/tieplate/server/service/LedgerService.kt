@@ -1,6 +1,9 @@
 package tieplate.server.service
 
 import kotlinx.serialization.Serializable
+import tieplate.core.api.PushResult
+import tieplate.core.api.Receipt
+import tieplate.core.api.StoredRecord
 import kotlinx.serialization.encodeToString
 import tieplate.core.ledger.CanonicalJson
 import tieplate.core.ledger.ChainVerification
@@ -25,30 +28,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
-
-/** The server's answer for one stored record. */
-@Serializable
-data class Receipt(
-    val recordId: String,
-    val seq: Long,
-    val entryHash: String,
-    val receivedAt: String,
-    val duplicate: Boolean = false,
-    val warnings: List<String> = emptyList(),
-)
-
-@Serializable
-data class PushResult(val receipts: List<Receipt>, val error: String? = null, val failedRecordId: String? = null)
-
-/** A record as stored: its ledger position and the record exactly as signed. */
-@Serializable
-data class StoredRecord(
-    val seq: Long,
-    val receivedAt: String,
-    val entryHash: String,
-    val prevEntryHash: String,
-    val record: SignedRecord,
-)
 
 @Serializable
 data class LedgerReport(
