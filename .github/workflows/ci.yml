@@ -46,7 +46,8 @@ jobs:
     timeout-minutes: 30
     services:
       postgis:
-        image: postgis/postgis:17-3.5
+        # Google's Docker Hub mirror: Docker Hub rate-limits shared CI runners.
+        image: mirror.gcr.io/postgis/postgis:17-3.5
         env:
           POSTGRES_DB: tieplate
           POSTGRES_USER: tieplate
@@ -197,6 +198,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
       - uses: docker/build-push-action@v6
         env:
           DOCKER_BUILD_RECORD_UPLOAD: false
