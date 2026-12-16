@@ -100,7 +100,7 @@ jobs:
             } >> "$GITHUB_ENV"
           fi
       - name: Test and build
-        run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease
+        run: .github/scripts/gradle.sh :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease
       - name: Collect
         run: |
           v="${{ needs.prepare.outputs.version }}"
@@ -143,7 +143,7 @@ jobs:
       - name: Annotate compiler errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: Test and package
-        run: ./gradlew :core:test :server:test :server:distZip :server:distTar -Ptieplate.skipAndroid=true
+        run: .github/scripts/gradle.sh :core:test :server:test :server:distZip :server:distTar -Ptieplate.skipAndroid=true
       - uses: actions/upload-artifact@v4
         with:
           name: server

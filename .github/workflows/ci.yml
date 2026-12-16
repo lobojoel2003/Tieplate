@@ -38,7 +38,7 @@ jobs:
           chmod +x ktlint
           ./ktlint --reporter=plain "core/src/**/*.kt" "server/src/**/*.kt" "app/src/**/*.kt" "**/*.kts"
       - name: detekt
-        run: ./gradlew detekt -Ptieplate.skipAndroid=true
+        run: .github/scripts/gradle.sh detekt -Ptieplate.skipAndroid=true
 
   core-server:
     name: Core and server (PostGIS)
@@ -69,9 +69,9 @@ jobs:
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: Print version
-        run: ./gradlew -q printVersion -Ptieplate.skipAndroid=true
+        run: .github/scripts/gradle.sh -q printVersion -Ptieplate.skipAndroid=true
       - name: Test core and server
-        run: ./gradlew :core:test :server:test :server:distZip -Ptieplate.skipAndroid=true
+        run: .github/scripts/gradle.sh :core:test :server:test :server:distZip -Ptieplate.skipAndroid=true
       - name: Verify the demo ledger from the command line
         run: |
           PGPASSWORD=tieplate psql -h localhost -U tieplate -d tieplate -c "CREATE DATABASE smoke"
@@ -116,7 +116,7 @@ jobs:
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: Lint, test and build
-        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+        run: .github/scripts/gradle.sh :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
       - name: Test report
         if: always()
         uses: mikepenz/action-junit-report@v5
@@ -124,7 +124,7 @@ jobs:
           check_name: Android test report
           report_paths: "app/build/test-results/**/TEST-*.xml"
       - name: Record screenshots
-        run: ./gradlew :app:recordRoborazziDebug
+        run: .github/scripts/gradle.sh :app:recordRoborazziDebug
       - uses: actions/upload-artifact@v4
         with:
           name: tieplate-debug-apk
@@ -161,7 +161,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Build test APKs
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+        run: .github/scripts/gradle.sh :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Run on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -171,7 +171,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew :app:connectedDebugAndroidTest
+          script: .github/scripts/gradle.sh :app:connectedDebugAndroidTest
       - name: Emulator test report
         if: always()
         uses: mikepenz/action-junit-report@v5
