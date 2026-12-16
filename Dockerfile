@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Base images are the Docker Official Images, pulled from their Amazon ECR Public copy so
 # builds do not depend on Docker Hub availability or rate limits.
 
