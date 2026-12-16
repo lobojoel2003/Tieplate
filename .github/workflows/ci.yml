@@ -29,7 +29,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: ktlint
@@ -65,7 +65,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: Print version
@@ -112,7 +112,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: Cache Robolectric runtime jars
@@ -157,7 +157,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Annotate compiler and lint errors
         run: echo "::add-matcher::.github/problem-matchers.json"
       - name: Enable KVM
