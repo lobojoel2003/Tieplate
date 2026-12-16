@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tieplate · Roadmaster</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <section id="login" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="brand brand-lg"><img src="logo.svg" alt=""><span>Tieplate</span></div>
+      <p class="muted">Track inspection records for short line railroads</p>
+      <label>Username<input name="username" autocomplete="username" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="primary">Sign in</button>
+      <p id="demo-hint" class="hint" hidden>Demo server: sign in as <code>demo.roadmaster</code> with password <code>tieplate-demo</code>.</p>
+      <p class="version muted" id="login-version"></p>
+    </form>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand"><img src="logo.svg" alt=""><span>Tieplate</span></div>
+      <div class="railroad"><strong id="rr-name"></strong><span id="rr-today" class="muted"></span></div>
+      <div class="spacer"></div>
+      <button id="ledger-badge" class="ledger-badge" title="Recompute the hash chain and every signature">Checking ledger…</button>
+      <div class="user"><span id="user-name"></span><button id="logout" class="link">Sign out</button></div>
+    </header>
+
+    <main class="main">
+      <div id="map" class="map" aria-label="Map of track segments, open defects and slow orders"></div>
+
+      <aside class="panel">
+        <div class="kpis">
+          <button class="kpi kpi-red" data-tab="segments"><span id="k-overdue">–</span><small>Overdue</small></button>
+          <button class="kpi kpi-orange" data-tab="segments"><span id="k-due">–</span><small>Due this week</small></button>
+          <button class="kpi kpi-amber" data-tab="defects"><span id="k-defects">–</span><small>Open defects</small></button>
+          <button class="kpi kpi-navy" data-tab="defects"><span id="k-slow">–</span><small>Slow orders</small></button>
+        </div>
+
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="segments" class="active">Segments</button>
+          <button role="tab" data-tab="defects">Defects</button>
+          <button role="tab" data-tab="records">Records</button>
+          <button role="tab" data-tab="exports">Exports</button>
+        </nav>
+
+        <div class="tab-body">
+          <section id="tab-segments" class="tab active"></section>
+          <section id="tab-defects" class="tab"></section>
+          <section id="tab-records" class="tab"></section>
+          <section id="tab-exports" class="tab">
+            <h3>Audit exports</h3>
+            <p class="muted">Records as signed, with amendments beside them, the inspection-frequency check and a fresh verification of the hash chain.</p>
+            <div class="range">
+              <label>From<input type="date" id="ex-from"></label>
+              <label>To<input type="date" id="ex-to"></label>
+            </div>
+            <div class="export-buttons">
+              <button class="primary" data-export="audit.pdf">Audit packet (PDF)</button>
+              <button data-export="inspections.csv">Inspections (CSV)</button>
+              <button data-export="defects.csv">Defects (CSV)</button>
+            </div>
+            <h3>49 CFR 213.241</h3>
+            <ul class="checklist">
+              <li>Each author has a unique identity and signing key (j)(3)</li>
+              <li>Signed records cannot be modified or replaced (j)(4)</li>
+              <li>Storage starts on the device when the record is signed (j)(5)</li>
+              <li>Amendments are stored apart, with their author (j)(6)</li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="record" class="record-dialog">
+    <div class="dialog-head">
+      <h2 id="rec-title">Record</h2>
+      <div class="spacer"></div>
+      <button id="rec-pdf">PDF</button>
+      <button id="rec-close" class="link" aria-label="Close">✕</button>
+    </div>
+    <div id="rec-body" class="dialog-body"></div>
+  </dialog>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

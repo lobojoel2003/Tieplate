@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tieplate">
+  <rect width="64" height="64" rx="14" fill="#0F2A3D"/>
+  <rect x="11" y="21" width="42" height="22" rx="3" fill="#F2A900"/>
+  <rect x="11" y="21" width="42" height="4" rx="2" fill="#FFC94D"/>
+  <rect x="26" y="8" width="12" height="48" rx="2" fill="#C9D4DD"/>
+  <rect x="29.5" y="8" width="5" height="48" rx="1.5" fill="#FFFFFF"/>
+  <circle cx="17.5" cy="28" r="2.6" fill="#0F2A3D"/>
+  <circle cx="17.5" cy="37" r="2.6" fill="#0F2A3D"/>
+  <circle cx="46.5" cy="28" r="2.6" fill="#0F2A3D"/>
+  <circle cx="46.5" cy="37" r="2.6" fill="#0F2A3D"/>
+</svg>

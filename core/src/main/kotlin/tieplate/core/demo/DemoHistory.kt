@@ -96,6 +96,12 @@ public class DemoHistory(
                 type = InspectionType.SWITCHES, method = InspectionMethod.ON_FOOT, tracks = listOf("Main", "Tamsin Yard"),
             )
         }
+        at(yardDay, LocalTime.of(16, 20)) {
+            inspection(
+                yardDay, listOf("bluff-03", "bluff-04", "bluff-sdg"), 11_300, 20_125, emptyList(), LocalTime.of(16, 20),
+                type = InspectionType.SWITCHES, method = InspectionMethod.ON_FOOT, tracks = listOf("Main", "Halvorsen Siding"),
+            )
+        }
         // The spur is used less than weekly; it was last inspected nine days ago.
         val spurDay = today.minusDays(9)
         at(spurDay, LocalTime.of(9, 30)) {
