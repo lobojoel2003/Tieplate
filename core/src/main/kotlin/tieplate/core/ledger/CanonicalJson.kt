@@ -21,9 +21,15 @@ public object CanonicalJson {
 
     public fun encodeToBytes(element: JsonElement): ByteArray = encode(element).toByteArray(Charsets.UTF_8)
 
-    private fun write(e: JsonElement, out: StringBuilder) {
+    private fun write(
+        e: JsonElement,
+        out: StringBuilder,
+    ) {
         when (e) {
-            is JsonNull -> out.append("null")
+            is JsonNull -> {
+                out.append("null")
+            }
+
             is JsonObject -> {
                 out.append('{')
                 e.keys.sortedWith(utf16Order).forEachIndexed { i, k ->
@@ -34,6 +40,7 @@ public object CanonicalJson {
                 }
                 out.append('}')
             }
+
             is JsonArray -> {
                 out.append('[')
                 e.forEachIndexed { i, v ->
@@ -42,42 +49,79 @@ public object CanonicalJson {
                 }
                 out.append(']')
             }
-            is JsonPrimitive -> when {
-                e.isString -> writeString(e.content, out)
-                e.content == "true" || e.content == "false" -> out.append(e.content)
-                else -> {
-                    val n = e.content.toLongOrNull()
-                        ?: throw IllegalArgumentException("Canonical JSON allows integers only, found '${e.content}'")
-                    out.append(n.toString())
+
+            is JsonPrimitive -> {
+                when {
+                    e.isString -> {
+                        writeString(e.content, out)
+                    }
+
+                    e.content == "true" || e.content == "false" -> {
+                        out.append(e.content)
+                    }
+
+                    else -> {
+                        val n =
+                            e.content.toLongOrNull()
+                                ?: throw IllegalArgumentException("Canonical JSON allows integers only, found '${e.content}'")
+                        out.append(n.toString())
+                    }
                 }
             }
         }
     }
 
-    private val utf16Order = Comparator<String> { a, b ->
-        val n = minOf(a.length, b.length)
-        for (i in 0 until n) {
-            val d = a[i].code - b[i].code
-            if (d != 0) return@Comparator d
+    private val utf16Order =
+        Comparator<String> { a, b ->
+            val n = minOf(a.length, b.length)
+            for (i in 0 until n) {
+                val d = a[i].code - b[i].code
+                if (d != 0) return@Comparator d
+            }
+            a.length - b.length
         }
-        a.length - b.length
-    }
 
-    private fun writeString(s: String, out: StringBuilder) {
+    private fun writeString(
+        s: String,
+        out: StringBuilder,
+    ) {
         out.append('"')
         for (ch in s) {
             when (ch) {
-                '"' -> out.append("\\\"")
-                '\\' -> out.append("\\\\")
-                '\b' -> out.append("\\b")
-                '\u000C' -> out.append("\\f")
-                '\n' -> out.append("\\n")
-                '\r' -> out.append("\\r")
-                '\t' -> out.append("\\t")
-                else -> if (ch.code < 0x20) {
-                    out.append("\\u").append(ch.code.toString(16).padStart(4, '0'))
-                } else {
-                    out.append(ch)
+                '"' -> {
+                    out.append("\\\"")
+                }
+
+                '\\' -> {
+                    out.append("\\\\")
+                }
+
+                '\b' -> {
+                    out.append("\\b")
+                }
+
+                '\u000C' -> {
+                    out.append("\\f")
+                }
+
+                '\n' -> {
+                    out.append("\\n")
+                }
+
+                '\r' -> {
+                    out.append("\\r")
+                }
+
+                '\t' -> {
+                    out.append("\\t")
+                }
+
+                else -> {
+                    if (ch.code < 0x20) {
+                        out.append("\\u").append(ch.code.toString(16).padStart(4, '0'))
+                    } else {
+                        out.append(ch)
+                    }
                 }
             }
         }

@@ -34,8 +34,13 @@ public object DeviationFactory {
         id: String = UUID.randomUUID().toString(),
     ): Deviation {
         val advice = RemedialAdvisor.advise(AdviceRequest(defect, trackClass, value, sharpCurveOrTurnout, breakOut))
-        val suggested = advice.options.firstOrNull { it.type == RemedialType.RAIL_REMEDIAL_ACTION }
-            ?.railRemedy?.codes?.map { it.code }.orEmpty()
+        val suggested =
+            advice.options
+                .firstOrNull { it.type == RemedialType.RAIL_REMEDIAL_ACTION }
+                ?.railRemedy
+                ?.codes
+                ?.map { it.code }
+                .orEmpty()
         val restricts = option.freightMph != null && option.type != RemedialType.REPAIRED
         return Deviation(
             id = id,
@@ -50,25 +55,35 @@ public object DeviationFactory {
             sharpCurveOrTurnout = sharpCurveOrTurnout,
             advisedHeadline = advice.headline,
             advisedMeetsClass = advice.meetsClass,
-            remedy = Remedy(
-                type = option.type,
-                description = description ?: option.label,
-                freightMph = option.freightMph,
-                passengerMph = option.passengerMph,
-                reclassifiedTo = option.reclassifyTo,
-                railCodes = option.railRemedy?.codes?.map { it.code }.orEmpty(),
-                suggestedRailCodes = suggested,
-                limitsFromMp = if (restricts) milepost - SLOW_ORDER_HALF_LENGTH else null,
-                limitsToMp = if (restricts) milepost + SLOW_ORDER_HALF_LENGTH else null,
-                dueDate = dueDate,
-                authorizedBy = authorizedBy,
-            ),
+            remedy =
+                Remedy(
+                    type = option.type,
+                    description = description ?: option.label,
+                    freightMph = option.freightMph,
+                    passengerMph = option.passengerMph,
+                    reclassifiedTo = option.reclassifyTo,
+                    railCodes =
+                        option.railRemedy
+                            ?.codes
+                            ?.map { it.code }
+                            .orEmpty(),
+                    suggestedRailCodes = suggested,
+                    limitsFromMp = if (restricts) milepost - SLOW_ORDER_HALF_LENGTH else null,
+                    limitsToMp = if (restricts) milepost + SLOW_ORDER_HALF_LENGTH else null,
+                    dueDate = dueDate,
+                    authorizedBy = authorizedBy,
+                ),
             photos = photos,
             note = note,
         )
     }
 
     /** Convenience for code paths that know the defect code. */
-    public fun create(code: String, trackClass: TrackClass, milepost: Long, option: RemedialOption, value: Long? = null): Deviation =
-        create(DefectCatalog[code], trackClass, milepost, option, value)
+    public fun create(
+        code: String,
+        trackClass: TrackClass,
+        milepost: Long,
+        option: RemedialOption,
+        value: Long? = null,
+    ): Deviation = create(DefectCatalog[code], trackClass, milepost, option, value)
 }

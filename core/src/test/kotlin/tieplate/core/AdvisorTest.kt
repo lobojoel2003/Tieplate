@@ -19,8 +19,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AdvisorTest {
-    private fun advise(code: String, c: TrackClass, value: Long? = null, sharp: Boolean = false, breakOut: Boolean = false) =
-        RemedialAdvisor.advise(AdviceRequest(DefectCatalog[code], c, value, sharp, breakOut))
+    private fun advise(
+        code: String,
+        c: TrackClass,
+        value: Long? = null,
+        sharp: Boolean = false,
+        breakOut: Boolean = false,
+    ) = RemedialAdvisor.advise(AdviceRequest(DefectCatalog[code], c, value, sharp, breakOut))
 
     private fun inches(text: String) = Sixteenths.parse(text)!!.value.toLong()
 
@@ -133,7 +138,13 @@ class AdvisorTest {
     fun `rail defects follow the 213_113 table`() {
         val df2 = advise("RAIL_DETAIL_FRACTURE", TrackClass.CLASS_2, 15)
         assertTrue(df2.needsReview)
-        assertEquals(listOf(RemedialActionCode.C), df2.options.first().railRemedy!!.codes)
+        assertEquals(
+            listOf(RemedialActionCode.C),
+            df2.options
+                .first()
+                .railRemedy!!
+                .codes,
+        )
         // Note C sets 30 mph only on Classes 3 through 5.
         assertNull(df2.maxFreightMph)
         assertEquals(30, advise("RAIL_DETAIL_FRACTURE", TrackClass.CLASS_4, 15).maxFreightMph)
@@ -143,11 +154,23 @@ class AdvisorTest {
         assertEquals(10, tf.maxFreightMph)
 
         val split = advise("RAIL_VERTICAL_SPLIT_HEAD", TrackClass.CLASS_3, inches("3"))
-        assertEquals(listOf(RemedialActionCode.I, RemedialActionCode.G), split.options.first().railRemedy!!.codes)
+        assertEquals(
+            listOf(RemedialActionCode.I, RemedialActionCode.G),
+            split.options
+                .first()
+                .railRemedy!!
+                .codes,
+        )
         assertEquals(30, split.maxFreightMph)
 
         val breakOut = advise("RAIL_BOLT_HOLE_CRACK", TrackClass.CLASS_3, inches("1/2"), breakOut = true)
-        assertEquals(listOf(RemedialActionCode.A), breakOut.options.first().railRemedy!!.codes)
+        assertEquals(
+            listOf(RemedialActionCode.A),
+            breakOut.options
+                .first()
+                .railRemedy!!
+                .codes,
+        )
 
         val df90 = RailDefectTable.remedies(RailDefectKind.DETAIL_FRACTURE, 90)
         assertEquals(listOf("A2", "E and H"), df90.map { it.label })
@@ -163,7 +186,13 @@ class AdvisorTest {
 
     @Test
     fun `catalog codes are unique and searchable`() {
-        assertEquals(DefectCatalog.all.size, DefectCatalog.all.map { it.code }.toSet().size)
+        assertEquals(
+            DefectCatalog.all.size,
+            DefectCatalog.all
+                .map { it.code }
+                .toSet()
+                .size,
+        )
         assertTrue(DefectCatalog.search("gage").any { it.code == "GAGE_WIDE" })
         assertTrue(DefectCatalog.search("213.137").isNotEmpty())
         assertTrue(DefectCatalog.byGroup().keys.containsAll(DefectGroup.entries))

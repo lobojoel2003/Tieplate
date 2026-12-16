@@ -1,0 +1,602 @@
+{
+  "railroad": {
+    "id": "6f1d2c8e-5b7a-4c1e-9d3f-2a8b7c6d5e40",
+    "name": "Prairie Bluff & Western Railroad",
+    "reportingMark": "PBW",
+    "timezone": "America/Chicago",
+    "recordsLocation": "PBW general office, 210 Depot Street, Tamsin"
+  },
+  "lines": [
+    {
+      "id": "bluff-sub",
+      "name": "Bluff Subdivision",
+      "points": [
+        {
+          "lat": 41.903,
+          "lon": -101.874
+        },
+        {
+          "lat": 41.907946,
+          "lon": -101.854693
+        },
+        {
+          "lat": 41.912892,
+          "lon": -101.835384
+        },
+        {
+          "lat": 41.912986,
+          "lon": -101.835038
+        },
+        {
+          "lat": 41.913088,
+          "lon": -101.834696
+        },
+        {
+          "lat": 41.9132,
+          "lon": -101.83436
+        },
+        {
+          "lat": 41.91332,
+          "lon": -101.834029
+        },
+        {
+          "lat": 41.913449,
+          "lon": -101.833703
+        },
+        {
+          "lat": 41.913586,
+          "lon": -101.833384
+        },
+        {
+          "lat": 41.913731,
+          "lon": -101.833072
+        },
+        {
+          "lat": 41.92043,
+          "lon": -101.819206
+        },
+        {
+          "lat": 41.92713,
+          "lon": -101.805338
+        },
+        {
+          "lat": 41.933829,
+          "lon": -101.791469
+        },
+        {
+          "lat": 41.940529,
+          "lon": -101.777598
+        },
+        {
+          "lat": 41.940722,
+          "lon": -101.777182
+        },
+        {
+          "lat": 41.940905,
+          "lon": -101.776756
+        },
+        {
+          "lat": 41.941077,
+          "lon": -101.776322
+        },
+        {
+          "lat": 41.941237,
+          "lon": -101.775881
+        },
+        {
+          "lat": 41.941386,
+          "lon": -101.775432
+        },
+        {
+          "lat": 41.941523,
+          "lon": -101.774976
+        },
+        {
+          "lat": 41.941648,
+          "lon": -101.774515
+        },
+        {
+          "lat": 41.94176,
+          "lon": -101.774047
+        },
+        {
+          "lat": 41.941861,
+          "lon": -101.773575
+        },
+        {
+          "lat": 41.945107,
+          "lon": -101.757285
+        },
+        {
+          "lat": 41.948352,
+          "lon": -101.740995
+        },
+        {
+          "lat": 41.951597,
+          "lon": -101.724704
+        },
+        {
+          "lat": 41.951648,
+          "lon": -101.724467
+        },
+        {
+          "lat": 41.951704,
+          "lon": -101.724234
+        },
+        {
+          "lat": 41.951766,
+          "lon": -101.724003
+        },
+        {
+          "lat": 41.951835,
+          "lon": -101.723775
+        },
+        {
+          "lat": 41.951909,
+          "lon": -101.72355
+        },
+        {
+          "lat": 41.951989,
+          "lon": -101.72333
+        },
+        {
+          "lat": 41.952075,
+          "lon": -101.723113
+        },
+        {
+          "lat": 41.952167,
+          "lon": -101.7229
+        },
+        {
+          "lat": 41.952263,
+          "lon": -101.722691
+        },
+        {
+          "lat": 41.952366,
+          "lon": -101.722488
+        },
+        {
+          "lat": 41.952473,
+          "lon": -101.722289
+        },
+        {
+          "lat": 41.960747,
+          "lon": -101.707522
+        },
+        {
+          "lat": 41.96902,
+          "lon": -101.692753
+        },
+        {
+          "lat": 41.969149,
+          "lon": -101.692514
+        },
+        {
+          "lat": 41.969272,
+          "lon": -101.69227
+        },
+        {
+          "lat": 41.969388,
+          "lon": -101.69202
+        },
+        {
+          "lat": 41.969498,
+          "lon": -101.691764
+        },
+        {
+          "lat": 41.969601,
+          "lon": -101.691504
+        },
+        {
+          "lat": 41.969697,
+          "lon": -101.691239
+        },
+        {
+          "lat": 41.969786,
+          "lon": -101.690969
+        },
+        {
+          "lat": 41.969868,
+          "lon": -101.690696
+        },
+        {
+          "lat": 41.974017,
+          "lon": -101.676156
+        },
+        {
+          "lat": 41.978165,
+          "lon": -101.661615
+        },
+        {
+          "lat": 41.982314,
+          "lon": -101.647074
+        },
+        {
+          "lat": 41.986462,
+          "lon": -101.632531
+        },
+        {
+          "lat": 41.986672,
+          "lon": -101.631751
+        },
+        {
+          "lat": 41.986858,
+          "lon": -101.63096
+        },
+        {
+          "lat": 41.987022,
+          "lon": -101.63016
+        },
+        {
+          "lat": 41.987162,
+          "lon": -101.629352
+        },
+        {
+          "lat": 41.989869,
+          "lon": -101.61221
+        },
+        {
+          "lat": 41.992576,
+          "lon": -101.595067
+        },
+        {
+          "lat": 41.995283,
+          "lon": -101.577923
+        },
+        {
+          "lat": 41.995351,
+          "lon": -101.577528
+        },
+        {
+          "lat": 41.995431,
+          "lon": -101.577137
+        },
+        {
+          "lat": 41.995521,
+          "lon": -101.57675
+        },
+        {
+          "lat": 41.995623,
+          "lon": -101.576368
+        },
+        {
+          "lat": 41.995736,
+          "lon": -101.575991
+        },
+        {
+          "lat": 42.0004,
+          "lon": -101.561201
+        },
+        {
+          "lat": 42.005065,
+          "lon": -101.54641
+        },
+        {
+          "lat": 42.009729,
+          "lon": -101.531618
+        },
+        {
+          "lat": 42.014394,
+          "lon": -101.516824
+        }
+      ],
+      "calibration": [
+        {
+          "distanceMeters": 0.0,
+          "milepost": 0
+        },
+        {
+          "distanceMeters": 1605.9,
+          "milepost": 1000
+        },
+        {
+          "distanceMeters": 3208.5,
+          "milepost": 2000
+        },
+        {
+          "distanceMeters": 4820.8,
+          "milepost": 3000
+        },
+        {
+          "distanceMeters": 6421.9,
+          "milepost": 4000
+        },
+        {
+          "distanceMeters": 8031.9,
+          "milepost": 5000
+        },
+        {
+          "distanceMeters": 9638.7,
+          "milepost": 6000
+        },
+        {
+          "distanceMeters": 11239.5,
+          "milepost": 7000
+        },
+        {
+          "distanceMeters": 12849.0,
+          "milepost": 8000
+        },
+        {
+          "distanceMeters": 14449.4,
+          "milepost": 9000
+        },
+        {
+          "distanceMeters": 16057.4,
+          "milepost": 10000
+        },
+        {
+          "distanceMeters": 17658.5,
+          "milepost": 11000
+        },
+        {
+          "distanceMeters": 19259.9,
+          "milepost": 12000
+        },
+        {
+          "distanceMeters": 20867.8,
+          "milepost": 13000
+        },
+        {
+          "distanceMeters": 22483.5,
+          "milepost": 14000
+        },
+        {
+          "distanceMeters": 24085.5,
+          "milepost": 15000
+        },
+        {
+          "distanceMeters": 25689.5,
+          "milepost": 16000
+        },
+        {
+          "distanceMeters": 27301.3,
+          "milepost": 17000
+        },
+        {
+          "distanceMeters": 28919.3,
+          "milepost": 18000
+        },
+        {
+          "distanceMeters": 30530.2,
+          "milepost": 19000
+        },
+        {
+          "distanceMeters": 32137.5,
+          "milepost": 20000
+        },
+        {
+          "distanceMeters": 32339.1,
+          "milepost": 20125
+        }
+      ]
+    },
+    {
+      "id": "merriwell-spur",
+      "name": "Merriwell Spur",
+      "points": [
+        {
+          "lat": 41.974792,
+          "lon": -101.673437
+        },
+        {
+          "lat": 41.974735,
+          "lon": -101.673342
+        },
+        {
+          "lat": 41.974675,
+          "lon": -101.673249
+        },
+        {
+          "lat": 41.974613,
+          "lon": -101.673159
+        },
+        {
+          "lat": 41.974548,
+          "lon": -101.673072
+        },
+        {
+          "lat": 41.974481,
+          "lon": -101.672989
+        },
+        {
+          "lat": 41.974412,
+          "lon": -101.672908
+        },
+        {
+          "lat": 41.964433,
+          "lon": -101.661647
+        },
+        {
+          "lat": 41.954454,
+          "lon": -101.650389
+        },
+        {
+          "lat": 41.954307,
+          "lon": -101.650216
+        },
+        {
+          "lat": 41.954164,
+          "lon": -101.650035
+        },
+        {
+          "lat": 41.954026,
+          "lon": -101.649848
+        },
+        {
+          "lat": 41.953894,
+          "lon": -101.649654
+        },
+        {
+          "lat": 41.953767,
+          "lon": -101.649453
+        },
+        {
+          "lat": 41.953646,
+          "lon": -101.649247
+        },
+        {
+          "lat": 41.953531,
+          "lon": -101.649034
+        },
+        {
+          "lat": 41.944398,
+          "lon": -101.6315
+        },
+        {
+          "lat": 41.935265,
+          "lon": -101.613969
+        },
+        {
+          "lat": 41.935104,
+          "lon": -101.613671
+        },
+        {
+          "lat": 41.934935,
+          "lon": -101.613381
+        },
+        {
+          "lat": 41.934759,
+          "lon": -101.613099
+        },
+        {
+          "lat": 41.934576,
+          "lon": -101.612825
+        },
+        {
+          "lat": 41.934385,
+          "lon": -101.61256
+        },
+        {
+          "lat": 41.925686,
+          "lon": -101.600868
+        },
+        {
+          "lat": 41.916986,
+          "lon": -101.589177
+        }
+      ],
+      "calibration": [
+        {
+          "distanceMeters": 0.0,
+          "milepost": 0
+        },
+        {
+          "distanceMeters": 4769.5,
+          "milepost": 2968
+        },
+        {
+          "distanceMeters": 9539.0,
+          "milepost": 5933
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "id": "bluff-01",
+      "lineId": "bluff-sub",
+      "name": "Tamsin – Kettle Creek",
+      "trackName": "Main",
+      "trackType": "MAIN",
+      "trackClass": "3",
+      "fromMp": 0,
+      "toMp": 6500,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": false,
+      "turnouts": 3
+    },
+    {
+      "id": "bluff-02",
+      "lineId": "bluff-sub",
+      "name": "Kettle Creek – Halvorsen",
+      "trackName": "Main",
+      "trackType": "MAIN",
+      "trackClass": "3",
+      "fromMp": 6500,
+      "toMp": 11600,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": false,
+      "turnouts": 0
+    },
+    {
+      "id": "bluff-03",
+      "lineId": "bluff-sub",
+      "name": "Halvorsen – Siskin",
+      "trackName": "Main",
+      "trackType": "MAIN",
+      "trackClass": "2",
+      "fromMp": 11600,
+      "toMp": 16000,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": false,
+      "turnouts": 3
+    },
+    {
+      "id": "bluff-04",
+      "lineId": "bluff-sub",
+      "name": "Siskin – Pell Junction",
+      "trackName": "Main",
+      "trackType": "MAIN",
+      "trackClass": "2",
+      "fromMp": 16000,
+      "toMp": 20125,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": false,
+      "turnouts": 1
+    },
+    {
+      "id": "bluff-sdg",
+      "lineId": "bluff-sub",
+      "name": "Halvorsen siding",
+      "trackName": "Halvorsen Siding",
+      "trackType": "SIDING",
+      "trackClass": "1",
+      "fromMp": 11300,
+      "toMp": 12050,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": false,
+      "turnouts": 2
+    },
+    {
+      "id": "tamsin-yd",
+      "lineId": "bluff-sub",
+      "name": "Tamsin yard 1–4",
+      "trackName": "Tamsin Yard",
+      "trackType": "YARD",
+      "trackClass": "1",
+      "fromMp": 0,
+      "toMp": 600,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": false,
+      "turnouts": 6
+    },
+    {
+      "id": "spur-01",
+      "lineId": "merriwell-spur",
+      "name": "Merriwell Spur",
+      "trackName": "Main",
+      "trackType": "MAIN",
+      "trackClass": "1",
+      "fromMp": 0,
+      "toMp": 4200,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": true,
+      "turnouts": 0
+    },
+    {
+      "id": "spur-02",
+      "lineId": "merriwell-spur",
+      "name": "Merriwell elevator lead",
+      "trackName": "Main",
+      "trackType": "MAIN",
+      "trackClass": "EXCEPTED",
+      "fromMp": 4200,
+      "toMp": 5933,
+      "passengerOrHeavyTonnage": false,
+      "usedLessThanWeekly": true,
+      "turnouts": 0
+    }
+  ],
+  "catalogVersion": "2026.12"
+}

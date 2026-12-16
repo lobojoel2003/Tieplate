@@ -64,8 +64,11 @@ data class InspectionSummary(
 )
 
 /** Current railroad state derived from the ledger with the shared core rules. */
-class StateService(private val db: Db, private val ledger: LedgerService, private val clock: Clock) {
-
+class StateService(
+    private val db: Db,
+    private val ledger: LedgerService,
+    private val clock: Clock,
+) {
     fun reference(railroadId: UUID): ReferenceData = db.tx { Reference.load(this, railroadId) }
 
     fun today(ref: ReferenceData): LocalDate = LocalDate.now(clock.withZone(ZoneId.of(ref.railroad.timezone)))
@@ -76,38 +79,60 @@ class StateService(private val db: Db, private val ledger: LedgerService, privat
         return state(ref, records)
     }
 
-    fun state(ref: ReferenceData, records: List<SignedRecord>): RailroadState {
+    fun state(
+        ref: ReferenceData,
+        records: List<SignedRecord>,
+    ): RailroadState {
         val today = today(ref)
         val statuses = TrackState.segmentStatuses(ref, records, today)
         val open = TrackState.openDefects(records)
         val week = today.minusDays(6)
-        val summary = Summary(
-            overdue = statuses.count { it.worst == DueState.OVERDUE || it.worst == DueState.NEVER },
-            dueSoon = statuses.count { it.worst == DueState.DUE_SOON },
-            due = statuses.count { it.worst == DueState.DUE },
-            beforeUse = statuses.count { it.worst == DueState.BEFORE_USE },
-            ok = statuses.count { it.worst == DueState.OK },
-            openDefects = open.size,
-            slowOrders = open.count { it.isSlowOrder },
-            inspectionsLast7Days = TrackState.inspections(records).count { !LocalDate.parse(it.second.date).isBefore(week) },
-            records = records.size,
-        )
+        val summary =
+            Summary(
+                overdue = statuses.count { it.worst == DueState.OVERDUE || it.worst == DueState.NEVER },
+                dueSoon = statuses.count { it.worst == DueState.DUE_SOON },
+                due = statuses.count { it.worst == DueState.DUE },
+                beforeUse = statuses.count { it.worst == DueState.BEFORE_USE },
+                ok = statuses.count { it.worst == DueState.OK },
+                openDefects = open.size,
+                slowOrders = open.count { it.isSlowOrder },
+                inspectionsLast7Days = TrackState.inspections(records).count { !LocalDate.parse(it.second.date).isBefore(week) },
+                records = records.size,
+            )
         return RailroadState(today.toString(), ref.railroad.name, statuses, open, summary)
     }
 
-    fun inspections(railroadId: UUID, from: LocalDate?, to: LocalDate?): List<InspectionSummary> {
+    fun inspections(
+        railroadId: UUID,
+        from: LocalDate?,
+        to: LocalDate?,
+    ): List<InspectionSummary> {
         val stored = ledger.all(railroadId)
         val amendments = TrackState.amendmentsByRecord(stored.map { it.record })
-        return stored.filter { it.record.kind == RecordKind.INSPECTION }.mapNotNull { s ->
-            val p = Records.inspectionOf(s.record)
-            val d = LocalDate.parse(p.date)
-            if ((from != null && d.isBefore(from)) || (to != null && d.isAfter(to))) return@mapNotNull null
-            InspectionSummary(
-                s.record.recordId, s.seq, p.date, p.lineName, p.trackName, p.trackClass.label, p.type.label, p.fromMp, p.toMp,
-                p.inspector.name, p.deviations.size, amendments[s.record.recordId]?.size ?: 0, s.record.signedAt, s.receivedAt,
-                Compliance.notes(s.record, p),
-            )
-        }.sortedWith(compareByDescending<InspectionSummary> { it.date }.thenByDescending { it.seq })
+        return stored
+            .filter { it.record.kind == RecordKind.INSPECTION }
+            .mapNotNull { s ->
+                val p = Records.inspectionOf(s.record)
+                val d = LocalDate.parse(p.date)
+                if ((from != null && d.isBefore(from)) || (to != null && d.isAfter(to))) return@mapNotNull null
+                InspectionSummary(
+                    s.record.recordId,
+                    s.seq,
+                    p.date,
+                    p.lineName,
+                    p.trackName,
+                    p.trackClass.label,
+                    p.type.label,
+                    p.fromMp,
+                    p.toMp,
+                    p.inspector.name,
+                    p.deviations.size,
+                    amendments[s.record.recordId]?.size ?: 0,
+                    s.record.signedAt,
+                    s.receivedAt,
+                    Compliance.notes(s.record, p),
+                )
+            }.sortedWith(compareByDescending<InspectionSummary> { it.date }.thenByDescending { it.seq })
     }
 
     /** GeoJSON for the roadmaster map. Geometry comes from the PostGIS linear-referencing functions. */
@@ -170,8 +195,18 @@ class StateService(private val db: Db, private val ledger: LedgerService, privat
                     put("inspector", o.inspector)
                 }
                 listOfNotNull(
-                    rs.getString(2)?.let { g -> feature(g) { put("kind", "defect"); props() } },
-                    rs.getString(3)?.let { g -> feature(g) { put("kind", "slow_order"); props() } },
+                    rs.getString(2)?.let { g ->
+                        feature(g) {
+                            put("kind", "defect")
+                            props()
+                        }
+                    },
+                    rs.getString(3)?.let { g ->
+                        feature(g) {
+                            put("kind", "slow_order")
+                            props()
+                        }
+                    },
                 )
             }.flatten().let(features::addAll)
             query(
@@ -204,9 +239,13 @@ class StateService(private val db: Db, private val ledger: LedgerService, privat
         }
     }
 
-    private fun feature(geometry: String, props: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit): JsonObject = buildJsonObject {
-        put("type", "Feature")
-        put("geometry", Records.json.parseToJsonElement(geometry))
-        put("properties", buildJsonObject(props))
-    }
+    private fun feature(
+        geometry: String,
+        props: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit,
+    ): JsonObject =
+        buildJsonObject {
+            put("type", "Feature")
+            put("geometry", Records.json.parseToJsonElement(geometry))
+            put("properties", buildJsonObject(props))
+        }
 }

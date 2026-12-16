@@ -46,9 +46,14 @@ import tieplate.app.ui.theme.TieplateColors
 
 @Composable
 fun Logo(size: Int = 56) {
-    Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier
-        .size(size.dp)
-        .background(TieplateColors.Navy, RoundedCornerShape((size / 4).dp)))
+    Image(
+        painterResource(R.drawable.ic_launcher_foreground),
+        contentDescription = null,
+        modifier =
+            Modifier
+                .size(size.dp)
+                .background(TieplateColors.Navy, RoundedCornerShape((size / 4).dp)),
+    )
 }
 
 @Composable
@@ -64,7 +69,11 @@ fun SetupScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     Column(
-        Modifier.fillMaxSize().background(TieplateColors.Navy).verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier
+            .fillMaxSize()
+            .background(TieplateColors.Navy)
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(40.dp))
@@ -87,16 +96,28 @@ fun SetupScreen(
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Sign in to your railroad", style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(
-                    server, { server = it }, label = { Text("Server address") }, placeholder = { Text("tieplate.example-railroad.com") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    server,
+                    { server = it },
+                    label = { Text("Server address") },
+                    placeholder = { Text("tieplate.example-railroad.com") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                 )
                 OutlinedTextField(
-                    user, { user = it }, label = { Text("Username") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    user,
+                    { user = it },
+                    label = { Text("Username") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 )
                 OutlinedTextField(
-                    password, { password = it }, label = { Text("Password") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    password,
+                    { password = it },
+                    label = { Text("Password") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 )

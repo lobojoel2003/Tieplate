@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 
 class ScheduleTest {
     private val class3Main = SegmentSchedule(TrackClass.CLASS_3, TrackType.MAIN)
+
     private fun d(s: String) = LocalDate.parse(s)
 
     // 2026-12-13 is a Sunday; inspection weeks run Sunday to Saturday.

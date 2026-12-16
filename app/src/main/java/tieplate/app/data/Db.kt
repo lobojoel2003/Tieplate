@@ -47,7 +47,11 @@ data class ReceiptEntity(
 
 /** The one inspection being written. Drafts are editable; signing turns a draft into a record. */
 @Entity(tableName = "drafts")
-data class DraftEntity(@PrimaryKey val id: String, val json: String, val updatedAt: Long)
+data class DraftEntity(
+    @PrimaryKey val id: String,
+    val json: String,
+    val updatedAt: Long,
+)
 
 @Entity(tableName = "photos")
 data class PhotoEntity(
@@ -60,10 +64,18 @@ data class PhotoEntity(
 )
 
 @Entity(tableName = "device_chain")
-data class ChainEntity(@PrimaryKey val deviceId: String, val lastSeq: Long, val lastHash: String)
+data class ChainEntity(
+    @PrimaryKey val deviceId: String,
+    val lastSeq: Long,
+    val lastHash: String,
+)
 
 @Entity(tableName = "reference")
-data class ReferenceEntity(@PrimaryKey val id: Int = 0, val json: String, @ColumnInfo(name = "fetched_at") val fetchedAt: Long)
+data class ReferenceEntity(
+    @PrimaryKey val id: Int = 0,
+    val json: String,
+    @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
+)
 
 @Dao
 interface TieplateDao {
@@ -147,18 +159,20 @@ abstract class TieplateDatabase : RoomDatabase() {
 
     companion object {
         /** Signed records are immutable on the device, as on the server. */
-        val appendOnly = object : Callback() {
-            override fun onCreate(db: SupportSQLiteDatabase) {
-                db.execSQL("CREATE TRIGGER records_no_update BEFORE UPDATE ON records BEGIN SELECT RAISE(ABORT, 'records are append-only'); END")
-                db.execSQL("CREATE TRIGGER records_no_delete BEFORE DELETE ON records BEGIN SELECT RAISE(ABORT, 'records are append-only'); END")
-                db.execSQL("CREATE TRIGGER receipts_no_delete BEFORE DELETE ON receipts BEGIN SELECT RAISE(ABORT, 'receipts are append-only'); END")
+        val appendOnly =
+            object : Callback() {
+                override fun onCreate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TRIGGER records_no_update BEFORE UPDATE ON records BEGIN SELECT RAISE(ABORT, 'records are append-only'); END")
+                    db.execSQL("CREATE TRIGGER records_no_delete BEFORE DELETE ON records BEGIN SELECT RAISE(ABORT, 'records are append-only'); END")
+                    db.execSQL("CREATE TRIGGER receipts_no_delete BEFORE DELETE ON receipts BEGIN SELECT RAISE(ABORT, 'receipts are append-only'); END")
+                }
             }
-        }
 
-        fun open(context: Context, name: String = "tieplate.db"): TieplateDatabase =
-            Room.databaseBuilder(context, TieplateDatabase::class.java, name).addCallback(appendOnly).build()
+        fun open(
+            context: Context,
+            name: String = "tieplate.db",
+        ): TieplateDatabase = Room.databaseBuilder(context, TieplateDatabase::class.java, name).addCallback(appendOnly).build()
 
-        fun inMemory(context: Context): TieplateDatabase =
-            Room.inMemoryDatabaseBuilder(context, TieplateDatabase::class.java).addCallback(appendOnly).build()
+        fun inMemory(context: Context): TieplateDatabase = Room.inMemoryDatabaseBuilder(context, TieplateDatabase::class.java).addCallback(appendOnly).build()
     }
 }

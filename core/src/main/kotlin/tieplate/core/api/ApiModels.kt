@@ -12,7 +12,10 @@ import tieplate.core.ledger.SignedRecord
 public enum class Role { INSPECTOR, ROADMASTER, ADMIN }
 
 @Serializable
-public data class LoginRequest(val username: String, val password: String)
+public data class LoginRequest(
+    val username: String,
+    val password: String,
+)
 
 @Serializable
 public data class UserDto(
@@ -26,16 +29,29 @@ public data class UserDto(
 )
 
 @Serializable
-public data class LoginResponse(val token: String, val expiresAt: String, val user: UserDto)
+public data class LoginResponse(
+    val token: String,
+    val expiresAt: String,
+    val user: UserDto,
+)
 
 @Serializable
-public data class RegisterKeyRequest(val deviceId: String, val publicKey: String)
+public data class RegisterKeyRequest(
+    val deviceId: String,
+    val publicKey: String,
+)
 
 @Serializable
-public data class RegisterKeyResponse(val keyId: String, val deviceId: String, val registeredAt: String)
+public data class RegisterKeyResponse(
+    val keyId: String,
+    val deviceId: String,
+    val registeredAt: String,
+)
 
 @Serializable
-public data class PushRequest(val records: List<SignedRecord>)
+public data class PushRequest(
+    val records: List<SignedRecord>,
+)
 
 /** The server's answer for one stored record. */
 @Serializable
@@ -49,7 +65,11 @@ public data class Receipt(
 )
 
 @Serializable
-public data class PushResult(val receipts: List<Receipt>, val error: String? = null, val failedRecordId: String? = null)
+public data class PushResult(
+    val receipts: List<Receipt>,
+    val error: String? = null,
+    val failedRecordId: String? = null,
+)
 
 /** A record as stored by the server: its ledger position and the record exactly as signed. */
 @Serializable
@@ -62,10 +82,20 @@ public data class StoredRecord(
 )
 
 @Serializable
-public data class RecordsPage(val records: List<StoredRecord>, val lastSeq: Long, val more: Boolean)
+public data class RecordsPage(
+    val records: List<StoredRecord>,
+    val lastSeq: Long,
+    val more: Boolean,
+)
 
 @Serializable
-public data class PhotoReceipt(val sha256: String, val sizeBytes: Int, val stored: Boolean)
+public data class PhotoReceipt(
+    val sha256: String,
+    val sizeBytes: Int,
+    val stored: Boolean,
+)
 
 @Serializable
-public data class ErrorDto(val error: String)
+public data class ErrorDto(
+    val error: String,
+)

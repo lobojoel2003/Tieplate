@@ -42,7 +42,12 @@ public enum class TrackClass(
         public fun fromRank(rank: Int): TrackClass = entries.first { it.rank == rank }
 
         public fun parse(text: String): TrackClass? {
-            val t = text.trim().uppercase().removePrefix("CLASS").trim()
+            val t =
+                text
+                    .trim()
+                    .uppercase()
+                    .removePrefix("CLASS")
+                    .trim()
             return when (t) {
                 "EXCEPTED", "X", "E", "0" -> EXCEPTED
                 "1" -> CLASS_1
@@ -58,7 +63,10 @@ public enum class TrackClass(
 
 /** Track types as 213.233(c) distinguishes them. */
 @Serializable
-public enum class TrackType(public val label: String, public val isMainOrSiding: Boolean) {
+public enum class TrackType(
+    public val label: String,
+    public val isMainOrSiding: Boolean,
+) {
     MAIN("Main track", true),
     SIDING("Siding", true),
     YARD("Yard track", false),

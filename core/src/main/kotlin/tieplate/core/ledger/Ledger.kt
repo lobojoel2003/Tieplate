@@ -28,7 +28,13 @@ public data class ChainVerification(
 )
 
 public object Ledger {
-    public fun entryHash(seq: Long, recordId: String, recordHash: String, prevEntryHash: String, receivedAt: String): String =
+    public fun entryHash(
+        seq: Long,
+        recordId: String,
+        recordHash: String,
+        prevEntryHash: String,
+        receivedAt: String,
+    ): String =
         Hashing.sha256Hex(
             CanonicalJson.encodeToBytes(
                 buildJsonObject {
@@ -41,14 +47,22 @@ public object Ledger {
             ),
         )
 
-    public fun next(prev: LedgerEntry?, recordId: String, recordHash: String, receivedAt: String): LedgerEntry {
+    public fun next(
+        prev: LedgerEntry?,
+        recordId: String,
+        recordHash: String,
+        receivedAt: String,
+    ): LedgerEntry {
         val seq = (prev?.seq ?: 0) + 1
         val prevHash = prev?.entryHash ?: Hashing.GENESIS
         return LedgerEntry(seq, recordId, recordHash, prevHash, receivedAt, entryHash(seq, recordId, recordHash, prevHash, receivedAt))
     }
 
     /** Recomputes every link. [recordHashes] maps record ids to hashes recomputed from the stored records. */
-    public fun verify(entries: List<LedgerEntry>, recordHashes: Map<String, String>? = null): ChainVerification {
+    public fun verify(
+        entries: List<LedgerEntry>,
+        recordHashes: Map<String, String>? = null,
+    ): ChainVerification {
         val problems = ArrayList<String>()
         var prev = Hashing.GENESIS
         var expectedSeq = 1L

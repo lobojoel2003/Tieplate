@@ -23,13 +23,17 @@ require(Regex("""\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?""").matches(tieplateVersion)) {
     "tieplate.version must be MAJOR.MINOR.PATCH[-prerelease], was '$tieplateVersion'"
 }
 val buildNumber: Int = providers.environmentVariable("TIEPLATE_BUILD_NUMBER").orNull?.toIntOrNull() ?: 0
-val gitCommit: String = providers.environmentVariable("GITHUB_SHA").orNull?.take(7)
-    ?: runCatching {
-        providers.exec {
-            commandLine("git", "rev-parse", "--short=7", "HEAD")
-            isIgnoreExitValue = true
-        }.standardOutput.asText.get().trim()
-    }.getOrDefault("").ifBlank { "unknown" }
+val gitCommit: String =
+    providers.environmentVariable("GITHUB_SHA").orNull?.take(7)
+        ?: runCatching {
+            providers
+                .exec {
+                    commandLine("git", "rev-parse", "--short=7", "HEAD")
+                    isIgnoreExitValue = true
+                }.standardOutput.asText
+                .get()
+                .trim()
+        }.getOrDefault("").ifBlank { "unknown" }
 
 val (major, minor, patch) = tieplateVersion.substringBefore('-').split('.').map { it.toInt() }
 val versionCode = major * 10_000 + minor * 100 + patch

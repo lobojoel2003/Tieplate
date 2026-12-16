@@ -17,14 +17,23 @@ object TestDb {
     fun config(dbName: String) = ServerConfig(dbUrl = baseUrl.substringBeforeLast('/') + "/" + dbName, dbUser = user, dbPassword = password, dbPoolSize = 4)
 
     fun create(): Pair<Db, String> {
-        val name = "tieplate_test_" + UUID.randomUUID().toString().replace("-", "").take(12)
+        val name =
+            "tieplate_test_" +
+                UUID
+                    .randomUUID()
+                    .toString()
+                    .replace("-", "")
+                    .take(12)
         DriverManager.getConnection(baseUrl, user, password).use { it.createStatement().execute("CREATE DATABASE $name") }
         val db = Db.connect(config(name))
         db.migrate()
         return db to name
     }
 
-    fun drop(db: Db, name: String) {
+    fun drop(
+        db: Db,
+        name: String,
+    ) {
         db.close()
         DriverManager.getConnection(baseUrl, user, password).use { it.createStatement().execute("DROP DATABASE IF EXISTS $name WITH (FORCE)") }
     }

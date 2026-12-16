@@ -22,28 +22,48 @@ import tieplate.core.part213.TrackType
 public enum class RecordKind { INSPECTION, AMENDMENT, REMEDIATION }
 
 @Serializable
-public enum class InspectionType(public val label: String, public val cfr: String) {
+public enum class InspectionType(
+    public val label: String,
+    public val cfr: String,
+) {
     TRACK("Track inspection", "213.233"),
     SWITCHES("Switches, turnouts and crossings", "213.235"),
     SPECIAL("Special inspection", "213.239"),
 }
 
 @Serializable
-public enum class InspectionMethod(public val label: String) {
+public enum class InspectionMethod(
+    public val label: String,
+) {
     HI_RAIL("Hi-rail vehicle"),
     ON_FOOT("On foot"),
     HI_RAIL_AND_FOOT("Hi-rail and on foot"),
 }
 
 @Serializable
-public enum class RailSide(public val label: String) { LEFT("Left rail"), RIGHT("Right rail"), BOTH("Both rails"), NOT_APPLICABLE("—") }
+public enum class RailSide(
+    public val label: String,
+) {
+    LEFT("Left rail"),
+    RIGHT("Right rail"),
+    BOTH("Both rails"),
+    NOT_APPLICABLE("—"),
+}
 
 /** A uniquely identified person, as 213.241(j)(3) requires. */
 @Serializable
-public data class Person(val userId: String, val name: String, val qualification: String? = null)
+public data class Person(
+    val userId: String,
+    val name: String,
+    val qualification: String? = null,
+)
 
 @Serializable
-public data class Measurement(val value: Long, val unit: MeasureUnit, val display: String)
+public data class Measurement(
+    val value: Long,
+    val unit: MeasureUnit,
+    val display: String,
+)
 
 @Serializable
 public data class Remedy(
@@ -66,7 +86,12 @@ public data class Remedy(
 )
 
 @Serializable
-public data class PhotoRef(val sha256: String, val mimeType: String, val sizeBytes: Long, val capturedAt: String)
+public data class PhotoRef(
+    val sha256: String,
+    val mimeType: String,
+    val sizeBytes: Long,
+    val capturedAt: String,
+)
 
 /** One deviation from Part 213 found during an inspection: its location, nature and remedial action. */
 @Serializable
@@ -121,7 +146,11 @@ public data class InspectionPayload(
 
 /** One changed field in an amendment: a dotted path, the value as recorded, and the corrected value. */
 @Serializable
-public data class AmendmentChange(val field: String, val from: String? = null, val to: String)
+public data class AmendmentChange(
+    val field: String,
+    val from: String? = null,
+    val to: String,
+)
 
 /** An amendment, stored apart from the record it amends (213.241(j)(6)). */
 @Serializable

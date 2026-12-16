@@ -3,6 +3,7 @@ package tieplate.server
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import org.slf4j.LoggerFactory
+import tieplate.core.api.Role
 import tieplate.core.ledger.Records
 import tieplate.core.record.ReferenceData
 import tieplate.server.api.AppDeps
@@ -10,7 +11,6 @@ import tieplate.server.api.tieplate
 import tieplate.server.db.Db
 import tieplate.server.db.Railroads
 import tieplate.server.db.Reference
-import tieplate.core.api.Role
 import tieplate.server.db.Users
 import tieplate.server.demo.DemoSeeder
 import tieplate.server.service.LedgerService
@@ -69,7 +69,11 @@ private fun fail(message: String): Nothing {
     exitProcess(2)
 }
 
-private fun serve(config: ServerConfig, db: Db, clock: Clock) {
+private fun serve(
+    config: ServerConfig,
+    db: Db,
+    clock: Clock,
+) {
     if (config.demo && DemoSeeder.seedIfEmpty(db, clock)) {
         log.info("Demo mode: sign in at http://localhost:${config.port} as demo.roadmaster / ${DemoSeeder.PASSWORD}")
     }
@@ -80,14 +84,23 @@ private fun serve(config: ServerConfig, db: Db, clock: Clock) {
     }.start(wait = true)
 }
 
-private fun bootstrapAdmin(config: ServerConfig, db: Db) {
+private fun bootstrapAdmin(
+    config: ServerConfig,
+    db: Db,
+) {
     val user = config.bootstrapAdminUser ?: return
     val password = config.bootstrapAdminPassword ?: return
     db.tx {
         val railroad = Railroads.all(this).firstOrNull()
         when {
-            railroad == null -> log.warn("TIEPLATE_ADMIN_USER is set but no railroad exists yet; run import-reference first.")
-            Users.count(this) > 0L -> Unit
+            railroad == null -> {
+                log.warn("TIEPLATE_ADMIN_USER is set but no railroad exists yet; run import-reference first.")
+            }
+
+            Users.count(this) > 0L -> {
+                Unit
+            }
+
             else -> {
                 Users.create(this, UUID.fromString(railroad.id), user, "Administrator", Role.ADMIN, password)
                 log.info("Created administrator {}", user)
@@ -96,7 +109,10 @@ private fun bootstrapAdmin(config: ServerConfig, db: Db) {
     }
 }
 
-private fun verify(db: Db, clock: Clock): Int {
+private fun verify(
+    db: Db,
+    clock: Clock,
+): Int {
     val ledger = LedgerService(db, clock)
     var problems = 0
     for (rr in db.tx { Railroads.all(this) }) {
@@ -109,7 +125,10 @@ private fun verify(db: Db, clock: Clock): Int {
     return if (problems == 0) 0 else 1
 }
 
-private fun importReference(db: Db, file: File) {
+private fun importReference(
+    db: Db,
+    file: File,
+) {
     val ref = Records.json.decodeFromString(ReferenceData.serializer(), file.readText())
     db.tx {
         if (Railroads.get(this, UUID.fromString(ref.railroad.id)) == null) Railroads.insert(this, ref.railroad)
@@ -118,11 +137,15 @@ private fun importReference(db: Db, file: File) {
     println("Imported ${ref.railroad.name}: ${ref.lines.size} line(s), ${ref.segments.size} segment(s).")
 }
 
-private fun createUser(db: Db, a: List<String>) {
+private fun createUser(
+    db: Db,
+    a: List<String>,
+) {
     if (a.size < 4) fail("create-user RAILROAD_ID USERNAME \"DISPLAY NAME\" ROLE [QUALIFICATION]")
     val password = System.getenv("TIEPLATE_NEW_USER_PASSWORD") ?: fail("Set TIEPLATE_NEW_USER_PASSWORD")
-    val u = db.tx {
-        Users.create(this, UUID.fromString(a[0]), a[1].lowercase(), a[2], Role.valueOf(a[3].uppercase()), password, a.getOrNull(4))
-    }
+    val u =
+        db.tx {
+            Users.create(this, UUID.fromString(a[0]), a[1].lowercase(), a[2], Role.valueOf(a[3].uppercase()), password, a.getOrNull(4))
+        }
     println("Created ${u.role.name.lowercase()} ${u.username} (${u.id}).")
 }

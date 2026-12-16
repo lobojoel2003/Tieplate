@@ -77,10 +77,13 @@ class LinearReferencingTest {
 
     @Test
     fun `a single calibration point uses statute miles`() {
-        val line = LineGeometry(
-            "t", "Test", listOf(GeoPoint(40.0, -100.0), GeoPoint(40.0, -99.9)),
-            listOf(CalibrationPoint(0.0, Milepost(100_000))),
-        )
+        val line =
+            LineGeometry(
+                "t",
+                "Test",
+                listOf(GeoPoint(40.0, -100.0), GeoPoint(40.0, -99.9)),
+                listOf(CalibrationPoint(0.0, Milepost(100_000))),
+            )
         val r = LinearReferencer(line)
         assertEquals(Milepost(101_000), r.milepostAt(LinearReferencer.METERS_PER_MILE))
     }

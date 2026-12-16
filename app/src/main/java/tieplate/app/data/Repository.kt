@@ -9,6 +9,7 @@ import tieplate.core.ledger.DeviceChain
 import tieplate.core.ledger.Hashing
 import tieplate.core.ledger.Records
 import tieplate.core.ledger.SignedRecord
+import tieplate.core.part213.TrackClass
 import tieplate.core.record.AmendmentChange
 import tieplate.core.record.AmendmentPayload
 import tieplate.core.record.Person
@@ -16,7 +17,6 @@ import tieplate.core.record.PhotoRef
 import tieplate.core.record.RecordKind
 import tieplate.core.record.ReferenceData
 import tieplate.core.record.RemediationPayload
-import tieplate.core.part213.TrackClass
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -25,7 +25,11 @@ import java.time.ZoneId
 import java.util.UUID
 
 /** A record on this device and, once uploaded, the server's receipt. */
-data class LocalRecord(val record: SignedRecord, val origin: String, val receipt: ReceiptEntity?)
+data class LocalRecord(
+    val record: SignedRecord,
+    val origin: String,
+    val receipt: ReceiptEntity?,
+)
 
 /**
  * Everything the app stores. Signing happens here: a draft becomes a sealed
@@ -47,9 +51,10 @@ class Repository(
 
     val reference: Flow<ReferenceData?> = dao.reference().map { e -> e?.let { json.decodeFromString(ReferenceData.serializer(), it.json) } }
 
-    val records: Flow<List<LocalRecord>> = dao.records().map { list ->
-        list.map { LocalRecord(json.decodeFromString(SignedRecord.serializer(), it.json), it.origin, null) }
-    }
+    val records: Flow<List<LocalRecord>> =
+        dao.records().map { list ->
+            list.map { LocalRecord(json.decodeFromString(SignedRecord.serializer(), it.json), it.origin, null) }
+        }
 
     val receipts: Flow<Map<String, ReceiptEntity>> = dao.receipts().map { l -> l.associateBy { it.recordId } }
 
@@ -67,7 +72,10 @@ class Repository(
     suspend fun discardDraft(id: String) = dao.deleteDraft(id)
 
     /** Stores a photo under its SHA-256 so the record can commit to its exact bytes. */
-    suspend fun addPhoto(file: File, mime: String = "image/jpeg"): PhotoRef {
+    suspend fun addPhoto(
+        file: File,
+        mime: String = "image/jpeg",
+    ): PhotoRef {
         val bytes = file.readBytes()
         val sha = Hashing.sha256Hex(bytes)
         photoDir.mkdirs()
@@ -84,7 +92,12 @@ class Repository(
     private fun person(s: Session) = Person(s.userId, s.displayName, s.qualification)
 
     /** Seals [payload] as the next record in this device's chain and stores it. */
-    private suspend fun seal(kind: RecordKind, recordId: String, s: Session, payload: kotlinx.serialization.json.JsonObject): SignedRecord =
+    private suspend fun seal(
+        kind: RecordKind,
+        recordId: String,
+        s: Session,
+        payload: kotlinx.serialization.json.JsonObject,
+    ): SignedRecord =
         db.withTransaction {
             val deviceId = settings.deviceId
             val chain = dao.chain(deviceId)?.let { DeviceChain(it.deviceId, it.lastSeq, it.lastHash) } ?: DeviceChain(deviceId)
@@ -94,7 +107,11 @@ class Repository(
             rec
         }
 
-    suspend fun signInspection(s: Session, ref: ReferenceData, draft: InspectionDraft): SignedRecord {
+    suspend fun signInspection(
+        s: Session,
+        ref: ReferenceData,
+        draft: InspectionDraft,
+    ): SignedRecord {
         val zone = ZoneId.of(ref.railroad.timezone)
         val now = clock.instant()
         val started = runCatching { Instant.parse(draft.startedAt) }.getOrDefault(now)
@@ -105,11 +122,22 @@ class Repository(
         return rec
     }
 
-    suspend fun signAmendment(s: Session, target: SignedRecord, reason: String, changes: List<AmendmentChange>): SignedRecord {
-        val p = AmendmentPayload(
-            UUID.randomUUID().toString(), target.recordId, target.recordHash, reason.trim(), changes,
-            Records.timestamp(clock.instant()), person(s),
-        )
+    suspend fun signAmendment(
+        s: Session,
+        target: SignedRecord,
+        reason: String,
+        changes: List<AmendmentChange>,
+    ): SignedRecord {
+        val p =
+            AmendmentPayload(
+                UUID.randomUUID().toString(),
+                target.recordId,
+                target.recordHash,
+                reason.trim(),
+                changes,
+                Records.timestamp(clock.instant()),
+                person(s),
+            )
         return seal(RecordKind.AMENDMENT, p.id, s, Records.amendment(p))
     }
 
@@ -123,24 +151,35 @@ class Repository(
         photos: List<PhotoRef> = emptyList(),
     ): SignedRecord {
         val dev = Records.inspectionOf(inspection).deviations.first { it.id == deviationId }
-        val p = RemediationPayload(
-            UUID.randomUUID().toString(), inspection.recordId, dev.id, dev.code, dev.milepost, action.trim(),
-            LocalDate.now(clock.withZone(ZoneId.of(ref.railroad.timezone))).toString(), restores, person(s), photos,
-        )
+        val p =
+            RemediationPayload(
+                UUID.randomUUID().toString(),
+                inspection.recordId,
+                dev.id,
+                dev.code,
+                dev.milepost,
+                action.trim(),
+                LocalDate.now(clock.withZone(ZoneId.of(ref.railroad.timezone))).toString(),
+                restores,
+                person(s),
+                photos,
+            )
         return seal(RecordKind.REMEDIATION, p.id, s, Records.remediation(p))
     }
 
     /** Stores records pulled from the server. Records already on the device are left as they are. */
-    suspend fun storeFromServer(recs: List<tieplate.core.api.StoredRecord>) = db.withTransaction {
-        for (s in recs) {
-            dao.insertRecordIfAbsent(s.record.toEntity("SERVER"))
-            dao.saveReceipt(ReceiptEntity(s.record.recordId, s.seq, s.entryHash, s.receivedAt, ""))
+    suspend fun storeFromServer(recs: List<tieplate.core.api.StoredRecord>) =
+        db.withTransaction {
+            for (s in recs) {
+                dao.insertRecordIfAbsent(s.record.toEntity("SERVER"))
+                dao.saveReceipt(ReceiptEntity(s.record.recordId, s.seq, s.entryHash, s.receivedAt, ""))
+            }
         }
-    }
 
-    suspend fun storeDemo(recs: List<SignedRecord>) = db.withTransaction {
-        recs.forEach { dao.insertRecordIfAbsent(it.toEntity("DEMO")) }
-    }
+    suspend fun storeDemo(recs: List<SignedRecord>) =
+        db.withTransaction {
+            recs.forEach { dao.insertRecordIfAbsent(it.toEntity("DEMO")) }
+        }
 
     suspend fun pendingUploads(): List<SignedRecord> = dao.pendingUploads().map { json.decodeFromString(SignedRecord.serializer(), it.json) }
 
@@ -148,9 +187,19 @@ class Repository(
         dao.saveReceipt(ReceiptEntity(r.recordId, r.seq, r.entryHash, r.receivedAt, r.warnings.joinToString("\n")))
 
     suspend fun photosToUpload() = dao.photosToUpload()
+
     suspend fun markPhotoUploaded(sha: String) = dao.markPhotoUploaded(sha)
 
-    private fun SignedRecord.toEntity(origin: String) = RecordEntity(
-        recordId, kind.name, deviceId, deviceSeq, signedAt, recordHash, CanonicalJson.encode(Records.toJson(this)), origin, clock.millis(),
-    )
+    private fun SignedRecord.toEntity(origin: String) =
+        RecordEntity(
+            recordId,
+            kind.name,
+            deviceId,
+            deviceSeq,
+            signedAt,
+            recordHash,
+            CanonicalJson.encode(Records.toJson(this)),
+            origin,
+            clock.millis(),
+        )
 }

@@ -1,0 +1,236 @@
+name: Release
+
+# Push a tag vMAJOR.MINOR.PATCH that matches tieplate.version in gradle.properties.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TIEPLATE_BUILD_NUMBER: ${{ github.run_number }}
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  prepare:
+    name: Check version and notes
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - id: v
+        name: Tag must match gradle.properties
+        run: |
+          version=$(grep '^tieplate.version=' gradle.properties | cut -d= -f2)
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match tieplate.version=${version} in gradle.properties"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${{ steps.v.outputs.version }}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for ${version}"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: notes.md
+
+  android:
+    name: Android release build
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TIEPLATE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.TIEPLATE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TIEPLATE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.TIEPLATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "TIEPLATE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+              echo "TIEPLATE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "TIEPLATE_KEY_ALIAS=$KEY_ALIAS"
+              echo "TIEPLATE_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+              echo "SIGNING=release"
+            } >> "$GITHUB_ENV"
+          else
+            # No signing secrets yet: sign with a key made for this build only, so the APK installs.
+            # Configure the four TIEPLATE_* secrets for an upgradeable release key (see RELEASING.md).
+            pass=$(openssl rand -hex 24)
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -storepass "$pass" -keypass "$pass" \
+              -alias tieplate -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Tieplate build ${TAG}" -noprompt
+            {
+              echo "TIEPLATE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+              echo "TIEPLATE_KEYSTORE_PASSWORD=$pass"
+              echo "TIEPLATE_KEY_ALIAS=tieplate"
+              echo "TIEPLATE_KEY_PASSWORD=$pass"
+              echo "SIGNING=one-time"
+            } >> "$GITHUB_ENV"
+          fi
+      - name: Test and build
+        run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease
+      - name: Collect
+        run: |
+          v="${{ needs.prepare.outputs.version }}"
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/tieplate-${v}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/tieplate-${v}.aab"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "out/tieplate-${v}.apk" | tee out/apk-signature.txt
+          echo "$SIGNING" > out/signing-mode.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out
+
+  server:
+    name: Server release build
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: tieplate
+          POSTGRES_USER: tieplate
+          POSTGRES_PASSWORD: tieplate
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tieplate"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and package
+        run: ./gradlew :core:test :server:test :server:distZip :server:distTar -Ptieplate.skipAndroid=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server
+          path: |
+            server/build/distributions/*.zip
+            server/build/distributions/*.tar
+
+  docker:
+    name: Publish container image
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/tieplate-server
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=Tieplate server
+            org.opencontainers.image.description=Track inspection records for short line railroads
+            org.opencontainers.image.licenses=AGPL-3.0-only
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            TIEPLATE_BUILD_NUMBER=${{ github.run_number }}
+            GITHUB_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    name: Publish GitHub release
+    needs: [prepare, android, server, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Assemble assets and notes
+        run: |
+          v="${{ needs.prepare.outputs.version }}"
+          mkdir -p assets
+          cp dist/android/tieplate-${v}.apk dist/android/tieplate-${v}.aab assets/
+          cp dist/server/*.zip dist/server/*.tar assets/
+          (cd assets && sha256sum * > SHA256SUMS)
+          cp dist/notes/notes.md notes.md
+          {
+            echo
+            echo "### Downloads"
+            echo
+            echo "| File | What it is |"
+            echo "| --- | --- |"
+            echo "| \`tieplate-${v}.apk\` | Android app (Android 8.0 or later). Sideload it, or install it with your device management tool. |"
+            echo "| \`tieplate-${v}.aab\` | Android App Bundle, for publishing to an app store. |"
+            echo "| \`tieplate-server-${v}.zip\` / \`.tar\` | Server distribution. Needs Java 17+ and PostgreSQL with PostGIS. |"
+            echo "| \`SHA256SUMS\` | Checksums for every file above. |"
+            echo
+            echo "Container image: \`docker pull ghcr.io/${{ github.repository_owner }}/tieplate-server:${v}\`"
+            echo
+            echo "Build ${{ github.run_number }} from commit \`${GITHUB_SHA::7}\`."
+            if [ "$(cat dist/android/signing-mode.txt)" = "one-time" ]; then
+              echo
+              echo "> [!NOTE]"
+              echo "> This APK is signed with a key made for this build only. It installs normally, but a later release"
+              echo "> signed with the project's permanent key will need an uninstall first. See RELEASING.md."
+            fi
+          } >> notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Tieplate ${{ needs.prepare.outputs.version }}
+          body_path: notes.md
+          files: assets/*
+          make_latest: true

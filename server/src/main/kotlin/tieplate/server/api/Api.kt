@@ -47,6 +47,7 @@ import tieplate.core.api.PushRequest
 import tieplate.core.api.RecordsPage
 import tieplate.core.api.RegisterKeyRequest
 import tieplate.core.api.RegisterKeyResponse
+import tieplate.core.api.Role
 import tieplate.core.api.UserDto
 import tieplate.core.ledger.Ed25519
 import tieplate.core.ledger.Hashing
@@ -63,7 +64,6 @@ import tieplate.server.db.Keys
 import tieplate.server.db.NotFoundException
 import tieplate.server.db.Railroads
 import tieplate.server.db.Reference
-import tieplate.core.api.Role
 import tieplate.server.db.Tokens
 import tieplate.server.db.User
 import tieplate.server.db.Users
@@ -75,19 +75,27 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
-class AppDeps(val config: ServerConfig, val db: Db, val clock: Clock) {
+class AppDeps(
+    val config: ServerConfig,
+    val db: Db,
+    val clock: Clock,
+) {
     val ledger = LedgerService(db, clock)
     val state = StateService(db, ledger, clock)
     val limiter = LoginLimiter(clock)
 }
 
-data class UserPrincipal(val user: User, val token: String)
+data class UserPrincipal(
+    val user: User,
+    val token: String,
+)
 
-val apiJson = Json {
-    encodeDefaults = true
-    explicitNulls = false
-    ignoreUnknownKeys = true
-}
+val apiJson =
+    Json {
+        encodeDefaults = true
+        explicitNulls = false
+        ignoreUnknownKeys = true
+    }
 
 fun Application.tieplate(deps: AppDeps) {
     install(DefaultHeaders) {
@@ -116,7 +124,8 @@ fun Application.tieplate(deps: AppDeps) {
         exception<ForbiddenException> { call, e -> call.respond(HttpStatusCode.Forbidden, ErrorDto(e.message ?: "Forbidden")) }
         exception<ConflictException> { call, e -> call.respond(HttpStatusCode.Conflict, ErrorDto(e.message ?: "Conflict")) }
         exception<Throwable> { call, e ->
-            call.application.environment.log.error("Unhandled error on ${call.request.path()}", e)
+            call.application.environment.log
+                .error("Unhandled error on ${call.request.path()}", e)
             call.respond(HttpStatusCode.InternalServerError, ErrorDto("Internal error"))
         }
     }
@@ -155,12 +164,13 @@ private suspend fun io.ktor.server.routing.RoutingContext.login(deps: AppDeps) {
         call.respond(HttpStatusCode.TooManyRequests, ErrorDto("Too many failed sign-ins. Try again in 15 minutes."))
         return
     }
-    val result = deps.db.tx {
-        Users.authenticate(this, req.username, req.password)?.let { user ->
-            val (token, expires) = Tokens.issue(this, user.id, deps.config.tokenTtlHours, deps.clock.instant())
-            LoginResponse(token, Records.timestamp(expires), userDto(this, user))
+    val result =
+        deps.db.tx {
+            Users.authenticate(this, req.username, req.password)?.let { user ->
+                val (token, expires) = Tokens.issue(this, user.id, deps.config.tokenTtlHours, deps.clock.instant())
+                LoginResponse(token, Records.timestamp(expires), userDto(this, user))
+            }
         }
-    }
     if (result == null) {
         deps.limiter.failed(key)
         call.respond(HttpStatusCode.Unauthorized, ErrorDto("Wrong username or password"))
@@ -170,8 +180,16 @@ private suspend fun io.ktor.server.routing.RoutingContext.login(deps: AppDeps) {
     }
 }
 
-private fun userDto(tx: tieplate.server.db.Tx, u: User) = UserDto(
-    u.id.toString(), u.username, u.displayName, u.role, u.qualification, u.railroadId.toString(),
+private fun userDto(
+    tx: tieplate.server.db.Tx,
+    u: User,
+) = UserDto(
+    u.id.toString(),
+    u.username,
+    u.displayName,
+    u.role,
+    u.qualification,
+    u.railroadId.toString(),
     Railroads.get(tx, u.railroadId)?.name ?: "",
 )
 
@@ -216,6 +234,20 @@ private fun Route.apiRoutes(deps: AppDeps) {
         )
     }
 
+    recordRoutes(deps)
+    get("/state") { call.respond(deps.state.state(call.user().railroadId)) }
+    get("/map") { call.respond<JsonObject>(deps.state.map(call.user().railroadId)) }
+    get("/inspections") {
+        call.respond(deps.state.inspections(call.user().railroadId, call.dateParam("from"), call.dateParam("to")))
+    }
+    get("/ledger/verify") { call.respond(deps.ledger.verify(call.user().railroadId)) }
+
+    photoRoutes(deps)
+    exportRoutes(deps)
+    adminRoutes(deps)
+}
+
+private fun Route.recordRoutes(deps: AppDeps) {
     route("/records") {
         post {
             val req = call.receive<PushRequest>()
@@ -237,21 +269,17 @@ private fun Route.apiRoutes(deps: AppDeps) {
             val s = all.firstOrNull { it.record.recordId == id.toString() } ?: throw NotFoundException("Record $id")
             val key = deps.db.tx { Keys.find(this, s.record.keyId) }
             val amendments = all.filter { it.record.kind == RecordKind.AMENDMENT && Records.amendmentOf(it.record).amendsRecordId == s.record.recordId }
-            val remediations = all.filter {
-                it.record.kind == RecordKind.REMEDIATION && Records.remediationOf(it.record).inspectionRecordId == s.record.recordId
-            }
+            val remediations =
+                all.filter {
+                    it.record.kind == RecordKind.REMEDIATION && Records.remediationOf(it.record).inspectionRecordId == s.record.recordId
+                }
             val notes = if (s.record.kind == RecordKind.INSPECTION) Compliance.notes(s.record, Records.inspectionOf(s.record)) else emptyList()
             call.respond(RecordDetail(s, Records.verify(s.record, key?.publicKey), notes, amendments, remediations))
         }
     }
+}
 
-    get("/state") { call.respond(deps.state.state(call.user().railroadId)) }
-    get("/map") { call.respond<JsonObject>(deps.state.map(call.user().railroadId)) }
-    get("/inspections") {
-        call.respond(deps.state.inspections(call.user().railroadId, call.dateParam("from"), call.dateParam("to")))
-    }
-    get("/ledger/verify") { call.respond(deps.ledger.verify(call.user().railroadId)) }
-
+private fun Route.photoRoutes(deps: AppDeps) {
     route("/photos/{sha}") {
         put {
             val sha = call.parameters["sha"]!!.lowercase()
@@ -261,25 +289,29 @@ private fun Route.apiRoutes(deps: AppDeps) {
             val bytes = call.receiveChannel().readRemaining(deps.config.maxPhotoBytes.toLong() + 1).readByteArray()
             if (bytes.size > deps.config.maxPhotoBytes) throw BadRequestException("Photo is larger than ${deps.config.maxPhotoBytes} bytes")
             if (Hashing.sha256Hex(bytes) != sha) throw BadRequestException("Photo bytes do not match their SHA-256")
-            val stored = deps.db.tx {
-                if (one("SELECT 1 FROM photo WHERE sha256 = ?", sha) { 1 } != null) {
-                    false
-                } else {
-                    update("INSERT INTO photo (sha256, mime_type, bytes, uploaded_by) VALUES (?, ?, ?, ?)", sha, mime, bytes, call.user().id)
-                    true
+            val stored =
+                deps.db.tx {
+                    if (one("SELECT 1 FROM photo WHERE sha256 = ?", sha) { 1 } != null) {
+                        false
+                    } else {
+                        update("INSERT INTO photo (sha256, mime_type, bytes, uploaded_by) VALUES (?, ?, ?, ?)", sha, mime, bytes, call.user().id)
+                        true
+                    }
                 }
-            }
             call.respond(PhotoReceipt(sha, bytes.size, stored))
         }
         get {
             val sha = call.parameters["sha"]!!.lowercase()
-            val photo = deps.db.tx { one("SELECT mime_type, bytes FROM photo WHERE sha256 = ?", sha) { it.getString(1) to it.getBytes(2) } }
-                ?: throw NotFoundException("Photo $sha")
+            val photo =
+                deps.db.tx { one("SELECT mime_type, bytes FROM photo WHERE sha256 = ?", sha) { it.getString(1) to it.getBytes(2) } }
+                    ?: throw NotFoundException("Photo $sha")
             call.response.header(HttpHeaders.CacheControl, "private, max-age=31536000, immutable")
             call.respondBytes(photo.second, ContentType.parse(photo.first))
         }
     }
+}
 
+private fun Route.exportRoutes(deps: AppDeps) {
     route("/exports") {
         get("/inspections.csv") { csv(deps, "inspections") { it.inspectionsCsv(call.dateParam("from"), call.dateParam("to")) } }
         get("/defects.csv") { csv(deps, "defects") { it.defectsCsv(call.dateParam("from"), call.dateParam("to")) } }
@@ -303,7 +335,9 @@ private fun Route.apiRoutes(deps: AppDeps) {
             call.respondBytes(bytes, ContentType.Application.Pdf)
         }
     }
+}
 
+private fun Route.adminRoutes(deps: AppDeps) {
     route("/admin") {
         get("/users") {
             val u = call.requireRole(Role.ADMIN, Role.ROADMASTER)
@@ -312,10 +346,12 @@ private fun Route.apiRoutes(deps: AppDeps) {
         post("/users") {
             val u = call.requireRole(Role.ADMIN)
             val req = call.receive<CreateUserRequest>()
-            val created = deps.db.tx {
-                Users.create(this, u.railroadId, req.username.trim().lowercase(), req.displayName.trim(), req.role, req.password, req.qualification)
-                    .let { userDto(this, it) }
-            }
+            val created =
+                deps.db.tx {
+                    Users
+                        .create(this, u.railroadId, req.username.trim().lowercase(), req.displayName.trim(), req.role, req.password, req.qualification)
+                        .let { userDto(this, it) }
+                }
             call.respond(HttpStatusCode.Created, created)
         }
         post("/users/{id}/deactivate") {
@@ -347,12 +383,19 @@ private fun Route.apiRoutes(deps: AppDeps) {
     }
 }
 
-private fun reports(deps: AppDeps, u: User): Reports {
+private fun reports(
+    deps: AppDeps,
+    u: User,
+): Reports {
     val ref = deps.state.reference(u.railroadId)
     return Reports(ref, deps.ledger.all(u.railroadId), "${u.displayName} (${u.username})", deps.clock.instant())
 }
 
-private suspend fun io.ktor.server.routing.RoutingContext.csv(deps: AppDeps, name: String, make: (Reports) -> String) {
+private suspend fun io.ktor.server.routing.RoutingContext.csv(
+    deps: AppDeps,
+    name: String,
+    make: (Reports) -> String,
+) {
     val u = call.user()
     val text = make(reports(deps, u))
     call.attachment("${deps.state.reference(u.railroadId).railroad.reportingMark.lowercase()}-$name.csv")

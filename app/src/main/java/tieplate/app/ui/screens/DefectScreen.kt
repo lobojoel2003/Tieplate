@@ -82,27 +82,57 @@ fun DefectScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Column { Text(d.title); Text("49 CFR ${d.cfr} · ${trackClass.label}", style = MaterialTheme.typography.bodyMedium) } },
+                title = {
+                    Column {
+                        Text(d.title)
+                        Text("49 CFR ${d.cfr} · ${trackClass.label}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = { IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Remove deviation") } },
             )
         },
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(pad)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 var mpText by androidx.compose.runtime.remember(dev.id) { androidx.compose.runtime.mutableStateOf(Milepost(dev.milepost).format(3)) }
                 OutlinedTextField(
                     mpText,
-                    { t -> mpText = t; Milepost.parse(t)?.let { onChange(dev.copy(milepost = it.thousandths)) } },
-                    label = { Text("Milepost") }, singleLine = true, modifier = Modifier.weight(1f),
+                    { t ->
+                        mpText = t
+                        Milepost.parse(t)?.let { onChange(dev.copy(milepost = it.thousandths)) }
+                    },
+                    label = { Text("Milepost") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 d.measure?.let { m ->
                     Spacer(Modifier.width(10.dp))
                     OutlinedTextField(
-                        dev.valueText, { onChange(dev.copy(valueText = it)) },
-                        label = { Text(m.prompt) }, placeholder = { Text(m.example) }, singleLine = true, modifier = Modifier.weight(1.3f),
-                        suffix = { Text(if (m.unit == MeasureUnit.SIXTEENTHS_INCH) "in" else if (m.unit == MeasureUnit.PERCENT_HEAD_AREA) "%" else "") },
+                        dev.valueText,
+                        { onChange(dev.copy(valueText = it)) },
+                        label = { Text(m.prompt) },
+                        placeholder = { Text(m.example) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1.3f),
+                        suffix = {
+                            Text(
+                                if (m.unit == MeasureUnit.SIXTEENTHS_INCH) {
+                                    "in"
+                                } else if (m.unit == MeasureUnit.PERCENT_HEAD_AREA) {
+                                    "%"
+                                } else {
+                                    ""
+                                },
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = if (m.unit == MeasureUnit.SIXTEENTHS_INCH) KeyboardType.Text else KeyboardType.Number),
                     )
                 }
@@ -110,7 +140,11 @@ fun DefectScreen(
             if (d.measure?.unit == MeasureUnit.SIXTEENTHS_INCH) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
                     fractions.forEach { (glyph, text) ->
-                        FilterChip(false, onClick = { onChange(dev.copy(valueText = dev.valueText.substringBefore(' ').trim() + text)) }, label = { Text(glyph) })
+                        FilterChip(
+                            false,
+                            onClick = { onChange(dev.copy(valueText = dev.valueText.substringBefore(' ').trim() + text)) },
+                            label = { Text(glyph) },
+                        )
                     }
                 }
             }
@@ -131,7 +165,17 @@ fun DefectScreen(
             SectionTitle("Rail")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RailSide.entries.forEach { r ->
-                    FilterChip(dev.rail == r, onClick = { onChange(dev.copy(rail = r)) }, label = { Text(if (r == RailSide.NOT_APPLICABLE) "Not rail-specific" else r.label) })
+                    FilterChip(dev.rail == r, onClick = { onChange(dev.copy(rail = r)) }, label = {
+                        Text(
+                            if (r ==
+                                RailSide.NOT_APPLICABLE
+                            ) {
+                                "Not rail-specific"
+                            } else {
+                                r.label
+                            },
+                        )
+                    })
                 }
             }
 
@@ -143,8 +187,22 @@ fun DefectScreen(
                     Text(advice.headline, style = MaterialTheme.typography.titleMedium, color = color, fontWeight = FontWeight.Bold)
                 }
                 advice.maxFreightMph?.takeIf { !advice.compliant }?.let {
-                    Text("$it mph", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = color, modifier = Modifier.padding(top = 4.dp))
-                    Text("maximum freight speed" + (advice.maxPassengerMph?.takeIf { p -> p != it }?.let { p -> ", $p mph passenger" } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "$it mph",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Black,
+                        color = color,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Text(
+                        "maximum freight speed" + (
+                            advice.maxPassengerMph
+                                ?.takeIf { p ->
+                                    p != it
+                                }?.let { p -> ", $p mph passenger" } ?: ""
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 Text(advice.detail, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                 if (advice.needsReview) {
@@ -163,7 +221,11 @@ fun DefectScreen(
                     val selected = dev.optionIndex == i
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        border =
+                            BorderStroke(
+                                if (selected) 2.dp else 1.dp,
+                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            ),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onChange(dev.copy(optionIndex = i, mphOverride = null)) },
                     ) {
                         Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -181,21 +243,26 @@ fun DefectScreen(
                     OutlinedTextField(
                         dev.mphOverride?.toString() ?: chosen.freightMph?.toString() ?: "",
                         { t -> onChange(dev.copy(mphOverride = t.toIntOrNull())) },
-                        label = { Text("Speed limit, mph") }, singleLine = true,
+                        label = { Text("Speed limit, mph") },
+                        singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                     )
                 }
                 if (chosen?.type == RemedialType.RAIL_REMEDIAL_ACTION || chosen?.type == RemedialType.CLASS_1_30_DAY) {
                     OutlinedTextField(
-                        dev.authorizedBy ?: "", { onChange(dev.copy(authorizedBy = it)) },
-                        label = { Text("Authorized by (§ 213.7(a) designated person)") }, singleLine = true,
+                        dev.authorizedBy ?: "",
+                        { onChange(dev.copy(authorizedBy = it)) },
+                        label = { Text("Authorized by (§ 213.7(a) designated person)") },
+                        singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                     )
                 }
                 OutlinedTextField(
-                    dev.description, { onChange(dev.copy(description = it)) },
-                    label = { Text("What you did") }, placeholder = { Text(chosen?.label ?: "") },
+                    dev.description,
+                    { onChange(dev.copy(description = it)) },
+                    label = { Text("What you did") },
+                    placeholder = { Text(chosen?.label ?: "") },
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 )
             }
@@ -209,13 +276,23 @@ fun DefectScreen(
                     Text("Photo")
                 }
             }
-            OutlinedTextField(dev.note, { onChange(dev.copy(note = it)) }, label = { Text("Note") }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 2)
+            OutlinedTextField(
+                dev.note,
+                { onChange(dev.copy(note = it)) },
+                label = { Text("Note") },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                minLines = 2,
+            )
             Spacer(Modifier.height(18.dp))
             val problem = dev.problem(trackClass)
             problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp)) }
             Button(onClick = onSave, enabled = problem == null, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Save deviation") }
             Text(
-                "Measured ${RemedialAdvisor.fmt(dev.value, d.measure?.unit ?: MeasureUnit.COUNT).takeIf { dev.value != null } ?: "—"} at MP ${Milepost(dev.milepost).format(3)}",
+                "Measured ${RemedialAdvisor
+                    .fmt(
+                        dev.value,
+                        d.measure?.unit ?: MeasureUnit.COUNT,
+                    ).takeIf { dev.value != null } ?: "—"} at MP ${Milepost(dev.milepost).format(3)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -226,9 +303,10 @@ fun DefectScreen(
 
 @Composable
 private fun Thumbnail(file: File) {
-    val bmp = androidx.compose.runtime.remember(file) {
-        runCatching { BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap() }.getOrNull()
-    }
+    val bmp =
+        androidx.compose.runtime.remember(file) {
+            runCatching { BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap() }.getOrNull()
+        }
     if (bmp != null) {
         Image(bmp, null, contentScale = ContentScale.Crop, modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)))
     }

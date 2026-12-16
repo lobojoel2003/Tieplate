@@ -70,14 +70,23 @@ fun ReviewScreen(
             )
         },
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(pad)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
             InfoCard {
                 Text("Track inspection record", style = MaterialTheme.typography.titleLarge)
                 Text("49 CFR 213.241(b)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(10.dp))
                 KeyValue("Author", inspector + (qualification?.let { ", $it" } ?: ""))
                 KeyValue("Track", "${draft.trackName} · ${draft.trackClass(ref).label}")
-                KeyValue("Location", "${line.name}, MP ${Milepost(minOf(draft.fromMp, draft.toMp)).format(2)}–${Milepost(maxOf(draft.fromMp, draft.toMp)).format(2)}")
+                KeyValue(
+                    "Location",
+                    "${line.name}, MP ${Milepost(minOf(draft.fromMp, draft.toMp)).format(2)}–${Milepost(maxOf(draft.fromMp, draft.toMp)).format(2)}",
+                )
                 KeyValue("Segments", draft.segments(ref).joinToString { it.name }.ifBlank { "None selected" })
                 KeyValue("Inspection", "${draft.type.label} · ${draft.method.label}")
                 KeyValue("Tracks traversed", draft.tracksTraversed.joinToString().ifBlank { "—" })
@@ -93,7 +102,8 @@ fun ReviewScreen(
                     TieplateColors.of(d.advice(c).severity),
                     "MP ${Milepost(d.milepost).format(2)} · ${d.defect.title}",
                     subtitle = o?.let { d.description.ifBlank { it.label } } ?: "No remedial action chosen",
-                    detail = "${d.defect.cfr}" + (d.value?.let { " · measured ${tieplate.core.part213.RemedialAdvisor.fmt(it, d.defect.measure!!.unit)}" } ?: ""),
+                    detail =
+                        "${d.defect.cfr}" + (d.value?.let { " · measured ${tieplate.core.part213.RemedialAdvisor.fmt(it, d.defect.measure!!.unit)}" } ?: ""),
                 ) { o?.freightMph?.let { Pill("$it mph", TieplateColors.Soon) } }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
@@ -122,7 +132,12 @@ fun ReviewScreen(
             icon = { Icon(Icons.Filled.Lock, null) },
             title = { Text("Sign as $inspector?") },
             text = { Text("You certify that you made this inspection and that the record is accurate. The signed record cannot be changed.") },
-            confirmButton = { TextButton(onClick = { confirm = false; onSign() }) { Text("Sign") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    onSign()
+                }) { Text("Sign") }
+            },
             dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
         )
     }
@@ -130,7 +145,11 @@ fun ReviewScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SignedScreen(record: SignedRecord, uploaded: Boolean, onDone: () -> Unit) {
+fun SignedScreen(
+    record: SignedRecord,
+    uploaded: Boolean,
+    onDone: () -> Unit,
+) {
     Scaffold { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).padding(24.dp),
@@ -149,7 +168,12 @@ fun SignedScreen(record: SignedRecord, uploaded: Boolean, onDone: () -> Unit) {
                 KeyValue("Signed", record.signedAt.replace('T', ' ').removeSuffix("Z") + " UTC")
                 KeyValue("Key", record.keyId)
                 KeyValue("Device record", "#${record.deviceSeq}")
-                Text("Record hash", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                Text(
+                    "Record hash",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
                 Text(record.recordHash, style = Mono)
             }
             Spacer(Modifier.height(24.dp))

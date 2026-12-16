@@ -6,7 +6,11 @@ import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 /** Slows password guessing: at most [maxFailures] failed logins per key in [window]. */
-class LoginLimiter(private val clock: Clock, private val maxFailures: Int = 10, private val window: Duration = Duration.ofMinutes(15)) {
+class LoginLimiter(
+    private val clock: Clock,
+    private val maxFailures: Int = 10,
+    private val window: Duration = Duration.ofMinutes(15),
+) {
     private val failures = ConcurrentHashMap<String, ArrayDeque<Instant>>()
 
     fun blocked(key: String): Boolean {

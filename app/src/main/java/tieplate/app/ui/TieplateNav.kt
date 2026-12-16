@@ -56,11 +56,12 @@ import tieplate.core.ledger.Records
 import java.io.File
 import java.util.UUID
 
-private val tabs = listOf(
-    Triple("run", "Run", Icons.Filled.Train),
-    Triple("records", "Records", Icons.AutoMirrored.Filled.List),
-    Triple("settings", "Settings", Icons.Filled.Settings),
-)
+private val tabs =
+    listOf(
+        Triple("run", "Run", Icons.Filled.Train),
+        Triple("records", "Records", Icons.AutoMirrored.Filled.List),
+        Triple("settings", "Settings", Icons.Filled.Settings),
+    )
 
 @Composable
 fun TieplateNav(vm: MainViewModel) {
@@ -73,9 +74,10 @@ fun TieplateNav(vm: MainViewModel) {
     val ref by vm.reference.collectAsState()
     val draft by vm.draft.collectAsState()
     val context = LocalContext.current
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        vm.locationPermission.value = r.values.any { it }
-    }
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+            vm.locationPermission.value = r.values.any { it }
+        }
     LaunchedEffect(session?.mode) {
         permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
@@ -84,16 +86,28 @@ fun TieplateNav(vm: MainViewModel) {
     NavHost(nav, startDestination = "tabs") {
         composable("tabs") { MainTabs(vm, nav) }
         composable("inspection") {
-            val d = draft ?: run { LaunchedEffect(Unit) { nav.popBackStack() }; return@composable }
+            val d =
+                draft ?: run {
+                    LaunchedEffect(Unit) { nav.popBackStack() }
+                    return@composable
+                }
             val here by vm.here.collectAsState()
             InspectionScreen(
-                d, refNow, here.location?.takeIf { it.lineId == d.lineId }?.milepost?.thousandths,
+                d,
+                refNow,
+                here.location
+                    ?.takeIf { it.lineId == d.lineId }
+                    ?.milepost
+                    ?.thousandths,
                 onChange = { vm.updateDraft(it) },
                 onExtendToHere = { vm.extendToHere() },
                 onAddDefect = { nav.navigate("picker") },
                 onOpenDeviation = { nav.navigate("defect/$it") },
                 onReview = { nav.navigate("review") },
-                onDiscard = { vm.discardDraft(); nav.popBackStack("tabs", false) },
+                onDiscard = {
+                    vm.discardDraft()
+                    nav.popBackStack("tabs", false)
+                },
                 onBack = { nav.popBackStack() },
             )
         }
@@ -110,12 +124,15 @@ fun TieplateNav(vm: MainViewModel) {
             }
             val current = dev ?: return@composable
             var pending by remember { mutableStateOf<File?>(null) }
-            val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-                val f = pending
-                if (ok && f != null) vm.addPhoto(f) { ref -> dev = dev?.let { it.copy(photos = it.photos + ref) } }
-            }
+            val camera =
+                rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+                    val f = pending
+                    if (ok && f != null) vm.addPhoto(f) { ref -> dev = dev?.let { it.copy(photos = it.photos + ref) } }
+                }
             DefectScreen(
-                current, d.classAt(refNow, current.milepost), vm::photoFile,
+                current,
+                d.classAt(refNow, current.milepost),
+                vm::photoFile,
                 onChange = { dev = it },
                 onTakePhoto = {
                     val dir = File(context.filesDir, "photos").apply { mkdirs() }
@@ -123,8 +140,14 @@ fun TieplateNav(vm: MainViewModel) {
                     pending = f
                     camera.launch(FileProvider.getUriForFile(context, context.packageName + ".photos", f))
                 },
-                onSave = { vm.saveDeviation(current); nav.popBackStack("inspection", false) },
-                onDelete = { vm.removeDeviation(current.id); nav.popBackStack("inspection", false) },
+                onSave = {
+                    vm.saveDeviation(current)
+                    nav.popBackStack("inspection", false)
+                },
+                onDelete = {
+                    vm.removeDeviation(current.id)
+                    nav.popBackStack("inspection", false)
+                },
                 onBack = { nav.popBackStack() },
             )
         }
@@ -146,7 +169,9 @@ fun TieplateNav(vm: MainViewModel) {
             val receipts by vm.receipts.collectAsState()
             val rec = records.firstOrNull { it.recordId == entry.arguments?.getString("id") } ?: return@composable
             RecordDetailScreen(
-                rec, records, receipts[rec.recordId],
+                rec,
+                records,
+                receipts[rec.recordId],
                 onAmend = { nav.navigate("amend/${rec.recordId}") },
                 onRepair = { d -> nav.navigate("repair/${rec.recordId}/${d.id}") },
                 onBack = { nav.popBackStack() },
@@ -160,14 +185,22 @@ fun TieplateNav(vm: MainViewModel) {
             val rec = vm.record(entry.arguments?.getString("id") ?: "") ?: return@composable
             val p = Records.inspectionOf(rec)
             val dev = p.deviations.firstOrNull { it.id == entry.arguments?.getString("dev") } ?: return@composable
-            RepairScreen(dev, p.trackClass, onSign = { action, restores -> vm.signRemediation(rec, dev.id, action, restores) { nav.popBackStack() } }, onBack = { nav.popBackStack() })
+            RepairScreen(dev, p.trackClass, onSign = {
+                action,
+                restores,
+                ->
+                vm.signRemediation(rec, dev.id, action, restores) { nav.popBackStack() }
+            }, onBack = { nav.popBackStack() })
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainTabs(vm: MainViewModel, nav: NavHostController) {
+private fun MainTabs(
+    vm: MainViewModel,
+    nav: NavHostController,
+) {
     val inner = rememberNavController()
     val back by inner.currentBackStackEntryAsState()
     val current = back?.destination?.route ?: "run"
@@ -199,7 +232,12 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController) {
                 tabs.forEach { (route, label, icon) ->
                     NavigationBarItem(
                         selected = current == route,
-                        onClick = { inner.navigate(route) { popUpTo("run"); launchSingleTop = true } },
+                        onClick = {
+                            inner.navigate(route) {
+                                popUpTo("run")
+                                launchSingleTop = true
+                            }
+                        },
                         icon = { Icon(icon, null) },
                         label = { Text(label) },
                     )
@@ -216,8 +254,18 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController) {
                 val draft by vm.draft.collectAsState()
                 val sim by vm.simulate.collectAsState()
                 RunScreen(
-                    session?.railroadName ?: "", here, sim, statuses, defects, sync, draft != null, draft?.deviations?.size ?: 0,
-                    onStart = { vm.startInspection(); nav.navigate("inspection") },
+                    session?.railroadName ?: "",
+                    here,
+                    sim,
+                    statuses,
+                    defects,
+                    sync,
+                    draft != null,
+                    draft?.deviations?.size ?: 0,
+                    onStart = {
+                        vm.startInspection()
+                        nav.navigate("inspection")
+                    },
                     onSync = { vm.syncNow() },
                     onDefect = { d -> nav.navigate("record/${d.recordId}") },
                     contentPadding = pad,
@@ -233,8 +281,16 @@ private fun MainTabs(vm: MainViewModel, nav: NavHostController) {
                 val sim by vm.simulate.collectAsState()
                 val s = session ?: return@composable
                 SettingsScreen(
-                    s, vm.keyId, vm.deviceId, vm.versionLabel, sync, sim, onSimulate = { vm.simulate.value = it },
-                    onSync = { vm.syncNow() }, onSignOut = { vm.signOut() }, contentPadding = pad,
+                    s,
+                    vm.keyId,
+                    vm.deviceId,
+                    vm.versionLabel,
+                    sync,
+                    sim,
+                    onSimulate = { vm.simulate.value = it },
+                    onSync = { vm.syncNow() },
+                    onSignOut = { vm.signOut() },
+                    contentPadding = pad,
                 )
             }
         }

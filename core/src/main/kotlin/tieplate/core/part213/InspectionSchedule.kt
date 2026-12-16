@@ -38,7 +38,9 @@ public data class SegmentSchedule(
 
 /** How a segment stands against its inspection schedule today. */
 @Serializable
-public enum class DueState(public val label: String) {
+public enum class DueState(
+    public val label: String,
+) {
     OK("Inspected"),
     DUE("Due"),
     DUE_SOON("Due soon"),
@@ -75,23 +77,33 @@ public data class ScheduleStatus(
  * inspections on one day count once.
  */
 public object InspectionSchedule {
+    public fun frequencyFor(s: SegmentSchedule): Frequency =
+        when {
+            s.trackClass == TrackClass.CLASS_4 || s.trackClass == TrackClass.CLASS_5 -> Frequency.TWICE_WEEKLY
 
-    public fun frequencyFor(s: SegmentSchedule): Frequency = when {
-        s.trackClass == TrackClass.CLASS_4 || s.trackClass == TrackClass.CLASS_5 -> Frequency.TWICE_WEEKLY
-        // Excepted track is inspected at the Class 1 frequency (213.4(c)).
-        s.trackType.isMainOrSiding -> if (s.passengerOrHeavyTonnage) Frequency.TWICE_WEEKLY else Frequency.WEEKLY
-        else -> Frequency.MONTHLY
-    }
+            // Excepted track is inspected at the Class 1 frequency (213.4(c)).
+            s.trackType.isMainOrSiding -> if (s.passengerOrHeavyTonnage) Frequency.TWICE_WEEKLY else Frequency.WEEKLY
 
-    public fun periodStart(f: Frequency, date: LocalDate): LocalDate = when (f.period) {
-        Frequency.Period.WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
-        Frequency.Period.MONTH -> date.withDayOfMonth(1)
-    }
+            else -> Frequency.MONTHLY
+        }
 
-    public fun periodEnd(f: Frequency, date: LocalDate): LocalDate = when (f.period) {
-        Frequency.Period.WEEK -> periodStart(f, date).plusDays(6)
-        Frequency.Period.MONTH -> date.with(TemporalAdjusters.lastDayOfMonth())
-    }
+    public fun periodStart(
+        f: Frequency,
+        date: LocalDate,
+    ): LocalDate =
+        when (f.period) {
+            Frequency.Period.WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+            Frequency.Period.MONTH -> date.withDayOfMonth(1)
+        }
+
+    public fun periodEnd(
+        f: Frequency,
+        date: LocalDate,
+    ): LocalDate =
+        when (f.period) {
+            Frequency.Period.WEEK -> periodStart(f, date).plusDays(6)
+            Frequency.Period.MONTH -> date.with(TemporalAdjusters.lastDayOfMonth())
+        }
 
     /** Smallest gap in days between two inspection dates that both count. */
     public fun minGapDays(f: Frequency): Long = if (f.intervalDays == 0) 1 else f.intervalDays + 1L
@@ -100,7 +112,10 @@ public object InspectionSchedule {
      * Dates that count toward the schedule: distinct, in order, each at least
      * [minGapDays] after the previous counted date.
      */
-    public fun countedDates(f: Frequency, dates: Collection<LocalDate>): List<LocalDate> {
+    public fun countedDates(
+        f: Frequency,
+        dates: Collection<LocalDate>,
+    ): List<LocalDate> {
         val gap = minGapDays(f)
         val out = ArrayList<LocalDate>()
         for (d in dates.toSortedSet()) {
@@ -131,17 +146,33 @@ public object InspectionSchedule {
 
         if (segment.usedLessThanWeekly && f == Frequency.WEEKLY && done == 0) {
             return ScheduleStatus(
-                f, DueState.BEFORE_USE, start.toString(), end.toString(), f.requiredPerPeriod, done,
-                dueBy = null, earliestNext = earliest.toString(), lastInspected = last?.toString(), missedPeriods = emptyList(),
+                f,
+                DueState.BEFORE_USE,
+                start.toString(),
+                end.toString(),
+                f.requiredPerPeriod,
+                done,
+                dueBy = null,
+                earliestNext = earliest.toString(),
+                lastInspected = last?.toString(),
+                missedPeriods = emptyList(),
                 note = "Used less than once a week: inspect before the next use (213.233(c)).",
             )
         }
 
         if (last == null) {
             return ScheduleStatus(
-                f, DueState.NEVER, start.toString(), end.toString(), f.requiredPerPeriod, 0,
-                dueBy = end.minusDays((f.requiredPerPeriod - 1) * gap).toString(), earliestNext = today.toString(),
-                lastInspected = null, missedPeriods = emptyList(), note = "No inspection on record.",
+                f,
+                DueState.NEVER,
+                start.toString(),
+                end.toString(),
+                f.requiredPerPeriod,
+                0,
+                dueBy = end.minusDays((f.requiredPerPeriod - 1) * gap).toString(),
+                earliestNext = today.toString(),
+                lastInspected = null,
+                missedPeriods = emptyList(),
+                note = "No inspection on record.",
             )
         }
 
@@ -149,8 +180,16 @@ public object InspectionSchedule {
             val nextStart = end.plusDays(1)
             val next = maxOf(nextStart, last.plusDays(gap))
             return ScheduleStatus(
-                f, DueState.OK, start.toString(), end.toString(), f.requiredPerPeriod, done,
-                dueBy = null, earliestNext = next.toString(), lastInspected = last.toString(), missedPeriods = missed,
+                f,
+                DueState.OK,
+                start.toString(),
+                end.toString(),
+                f.requiredPerPeriod,
+                done,
+                dueBy = null,
+                earliestNext = next.toString(),
+                lastInspected = last.toString(),
+                missedPeriods = missed,
                 note = "Inspections complete for this ${periodWord(f)}. Next counts from $next.",
             )
         }
@@ -160,33 +199,52 @@ public object InspectionSchedule {
         val feasible = !earliest.isAfter(latestStart)
         val previousMissed = missed.firstOrNull() == previousPeriodStart(f, start).toString()
         val daysLeft = ChronoUnit.DAYS.between(today, latestStart)
-        val state = when {
-            !feasible -> DueState.OVERDUE
-            previousMissed && done == 0 -> DueState.OVERDUE
-            daysLeft <= 1 -> DueState.DUE_SOON
-            else -> DueState.DUE
-        }
-        val note = when {
-            !feasible -> "Cannot fit $remaining more inspection(s) before $end with the required interval."
-            previousMissed && done == 0 -> "The previous ${periodWord(f)} missed its required inspection."
-            else -> "$remaining more by $end; next counts from $earliest."
-        }
+        val state =
+            when {
+                !feasible -> DueState.OVERDUE
+                previousMissed && done == 0 -> DueState.OVERDUE
+                daysLeft <= 1 -> DueState.DUE_SOON
+                else -> DueState.DUE
+            }
+        val note =
+            when {
+                !feasible -> "Cannot fit $remaining more inspection(s) before $end with the required interval."
+                previousMissed && done == 0 -> "The previous ${periodWord(f)} missed its required inspection."
+                else -> "$remaining more by $end; next counts from $earliest."
+            }
         return ScheduleStatus(
-            f, state, start.toString(), end.toString(), f.requiredPerPeriod, done,
-            dueBy = latestStart.toString(), earliestNext = earliest.toString(), lastInspected = last.toString(),
-            missedPeriods = missed, note = note,
+            f,
+            state,
+            start.toString(),
+            end.toString(),
+            f.requiredPerPeriod,
+            done,
+            dueBy = latestStart.toString(),
+            earliestNext = earliest.toString(),
+            lastInspected = last.toString(),
+            missedPeriods = missed,
+            note = note,
         )
     }
 
     private fun periodWord(f: Frequency) = if (f.period == Frequency.Period.WEEK) "week" else "month"
 
-    private fun previousPeriodStart(f: Frequency, start: LocalDate): LocalDate = when (f.period) {
-        Frequency.Period.WEEK -> start.minusWeeks(1)
-        Frequency.Period.MONTH -> start.minusMonths(1)
-    }
+    private fun previousPeriodStart(
+        f: Frequency,
+        start: LocalDate,
+    ): LocalDate =
+        when (f.period) {
+            Frequency.Period.WEEK -> start.minusWeeks(1)
+            Frequency.Period.MONTH -> start.minusMonths(1)
+        }
 
     /** Completed periods before [currentStart] (newest first) that lack the required count, after the first inspection. */
-    private fun missedPeriods(f: Frequency, counted: List<LocalDate>, currentStart: LocalDate, lookback: Int): List<String> {
+    private fun missedPeriods(
+        f: Frequency,
+        counted: List<LocalDate>,
+        currentStart: LocalDate,
+        lookback: Int,
+    ): List<String> {
         val first = counted.firstOrNull() ?: return emptyList()
         val out = ArrayList<String>()
         var pStart = previousPeriodStart(f, currentStart)

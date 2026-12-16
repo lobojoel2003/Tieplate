@@ -26,68 +26,76 @@ object TieplateColors {
     val Over = Color(0xFFC62828)
     val Before = Color(0xFF5C6BC0)
 
-    fun of(s: DueState): Color = when (s) {
-        DueState.OK -> Ok
-        DueState.DUE -> Due
-        DueState.DUE_SOON -> Soon
-        DueState.OVERDUE, DueState.NEVER -> Over
-        DueState.BEFORE_USE -> Before
-    }
+    fun of(s: DueState): Color =
+        when (s) {
+            DueState.OK -> Ok
+            DueState.DUE -> Due
+            DueState.DUE_SOON -> Soon
+            DueState.OVERDUE, DueState.NEVER -> Over
+            DueState.BEFORE_USE -> Before
+        }
 
-    fun of(s: Severity): Color = when (s) {
-        Severity.OK -> Ok
-        Severity.LIMITED -> Due
-        Severity.RESTRICTED -> Soon
-        Severity.STOP -> Over
-    }
+    fun of(s: Severity): Color =
+        when (s) {
+            Severity.OK -> Ok
+            Severity.LIMITED -> Due
+            Severity.RESTRICTED -> Soon
+            Severity.STOP -> Over
+        }
 }
 
-private val light = lightColorScheme(
-    primary = TieplateColors.Navy,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFD7E5F0),
-    onPrimaryContainer = TieplateColors.Navy,
-    secondary = TieplateColors.Amber,
-    onSecondary = Color(0xFF1F1600),
-    secondaryContainer = Color(0xFFFFE8A8),
-    onSecondaryContainer = Color(0xFF261A00),
-    tertiary = TieplateColors.Ok,
-    error = TieplateColors.Over,
-    background = Color(0xFFF6F8FA),
-    surface = Color.White,
-    surfaceVariant = Color(0xFFEDF1F4),
-    onSurfaceVariant = Color(0xFF4F5B64),
-    outline = Color(0xFFB9C3CB),
-    outlineVariant = Color(0xFFDDE3E8),
-)
+private val light =
+    lightColorScheme(
+        primary = TieplateColors.Navy,
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFD7E5F0),
+        onPrimaryContainer = TieplateColors.Navy,
+        secondary = TieplateColors.Amber,
+        onSecondary = Color(0xFF1F1600),
+        secondaryContainer = Color(0xFFFFE8A8),
+        onSecondaryContainer = Color(0xFF261A00),
+        tertiary = TieplateColors.Ok,
+        error = TieplateColors.Over,
+        background = Color(0xFFF6F8FA),
+        surface = Color.White,
+        surfaceVariant = Color(0xFFEDF1F4),
+        onSurfaceVariant = Color(0xFF4F5B64),
+        outline = Color(0xFFB9C3CB),
+        outlineVariant = Color(0xFFDDE3E8),
+    )
 
-private val dark = darkColorScheme(
-    primary = Color(0xFF9CCAEB),
-    onPrimary = Color(0xFF00344F),
-    primaryContainer = TieplateColors.Navy2,
-    onPrimaryContainer = Color(0xFFD7E5F0),
-    secondary = TieplateColors.Amber,
-    onSecondary = Color(0xFF1F1600),
-    tertiary = Color(0xFF81C784),
-    error = Color(0xFFFF8A80),
-    background = Color(0xFF0B1620),
-    surface = Color(0xFF101E29),
-    surfaceVariant = Color(0xFF1A2A36),
-    onSurfaceVariant = Color(0xFFB4C2CC),
-)
+private val dark =
+    darkColorScheme(
+        primary = Color(0xFF9CCAEB),
+        onPrimary = Color(0xFF00344F),
+        primaryContainer = TieplateColors.Navy2,
+        onPrimaryContainer = Color(0xFFD7E5F0),
+        secondary = TieplateColors.Amber,
+        onSecondary = Color(0xFF1F1600),
+        tertiary = Color(0xFF81C784),
+        error = Color(0xFFFF8A80),
+        background = Color(0xFF0B1620),
+        surface = Color(0xFF101E29),
+        surfaceVariant = Color(0xFF1A2A36),
+        onSurfaceVariant = Color(0xFFB4C2CC),
+    )
 
 private val base = Typography()
-private val typography = Typography(
-    displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
-    headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Bold),
-    titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Bold),
-    titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-    labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-)
+private val typography =
+    Typography(
+        displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp),
+        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Bold),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Bold),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    )
 
 val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
 
 @Composable
-fun TieplateTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun TieplateTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(colorScheme = if (dark) tieplate.app.ui.theme.dark else light, typography = typography, content = content)
 }

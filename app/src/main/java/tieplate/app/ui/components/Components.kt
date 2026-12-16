@@ -34,7 +34,11 @@ import tieplate.app.ui.theme.TieplateColors
 import tieplate.core.part213.DueState
 
 @Composable
-fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
+fun Pill(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
     Surface(color = color, shape = RoundedCornerShape(50), modifier = modifier) {
         Text(
             text,
@@ -48,7 +52,10 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun StatePill(state: DueState, modifier: Modifier = Modifier) = Pill(
+fun StatePill(
+    state: DueState,
+    modifier: Modifier = Modifier,
+) = Pill(
     when (state) {
         DueState.BEFORE_USE -> "Before use"
         DueState.NEVER -> "Never"
@@ -72,7 +79,13 @@ fun StatusRow(
         modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(6.dp).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(color))
+        Box(
+            Modifier
+                .width(6.dp)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(3.dp))
+                .background(color),
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -87,7 +100,10 @@ fun StatusRow(
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text.uppercase(),
         style = MaterialTheme.typography.labelLarge,
@@ -98,7 +114,11 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun InfoCard(modifier: Modifier = Modifier, accent: Color? = null, content: @Composable () -> Unit) {
+fun InfoCard(
+    modifier: Modifier = Modifier,
+    accent: Color? = null,
+    content: @Composable () -> Unit,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -117,7 +137,10 @@ fun InfoCard(modifier: Modifier = Modifier, accent: Color? = null, content: @Com
 }
 
 @Composable
-fun KeyValue(label: String, value: String) {
+fun KeyValue(
+    label: String,
+    value: String,
+) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(124.dp))
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))

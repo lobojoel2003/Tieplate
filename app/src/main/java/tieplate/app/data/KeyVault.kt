@@ -1,9 +1,9 @@
 package tieplate.app.data
 
 import android.content.SharedPreferences
-import androidx.core.content.edit
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import androidx.core.content.edit
 import tieplate.core.ledger.SigningKey
 import java.security.KeyStore
 import java.util.Base64
@@ -15,6 +15,7 @@ import javax.crypto.spec.GCMParameterSpec
 /** Holds this device's Ed25519 signing key. */
 interface KeyVault {
     fun signingKey(): SigningKey
+
     fun reset()
 }
 
@@ -23,12 +24,15 @@ interface KeyVault {
  * leaves the Android Keystore (hardware-backed where the device supports it).
  * The key never leaves the device: a new device registers a new key.
  */
-class AndroidKeyVault(private val prefs: SharedPreferences) : KeyVault {
+class AndroidKeyVault(
+    private val prefs: SharedPreferences,
+) : KeyVault {
     @Volatile private var cached: SigningKey? = null
 
-    override fun signingKey(): SigningKey = cached ?: synchronized(this) {
-        cached ?: (load() ?: create()).also { cached = it }
-    }
+    override fun signingKey(): SigningKey =
+        cached ?: synchronized(this) {
+            cached ?: (load() ?: create()).also { cached = it }
+        }
 
     override fun reset() {
         synchronized(this) {
@@ -60,7 +64,8 @@ class AndroidKeyVault(private val prefs: SharedPreferences) : KeyVault {
         (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            KeyGenParameterSpec
+                .Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256)
@@ -77,8 +82,11 @@ class AndroidKeyVault(private val prefs: SharedPreferences) : KeyVault {
 }
 
 /** For tests and previews. */
-class InMemoryKeyVault(private var key: SigningKey = SigningKey.generate()) : KeyVault {
+class InMemoryKeyVault(
+    private var key: SigningKey = SigningKey.generate(),
+) : KeyVault {
     override fun signingKey(): SigningKey = key
+
     override fun reset() {
         key = SigningKey.generate()
     }

@@ -35,7 +35,13 @@ val writeBuildInfo by tasks.registering(WriteProperties::class) {
     property("commit", commit)
 }
 sourceSets.main {
-    resources.srcDir(writeBuildInfo.map { it.destinationFile.get().asFile.parentFile.parentFile })
+    resources.srcDir(
+        writeBuildInfo.map {
+            it.destinationFile
+                .get()
+                .asFile.parentFile.parentFile
+        },
+    )
 }
 
 dependencies {

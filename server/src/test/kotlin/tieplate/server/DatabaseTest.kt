@@ -32,7 +32,10 @@ class DatabaseTest {
 
     @BeforeAll
     fun setUp() {
-        TestDb.create().let { (d, n) -> db = d; name = n }
+        TestDb.create().let { (d, n) ->
+            db = d
+            name = n
+        }
         assertTrue(DemoSeeder.seedIfEmpty(db, clock))
     }
 
@@ -44,22 +47,25 @@ class DatabaseTest {
         val lrs = LinearReferencer(DemoRailroad.bluffSubdivision)
         for (mp in listOf(0L, 1_234L, 4_380L, 9_140L, 11_600L, 17_465L, 20_125L)) {
             val p = lrs.pointAt(Milepost(mp))
-            val (sqlMp, offset) = db.tx {
-                one("SELECT milepost, offset_m FROM tp_locate(?, ?, ?)", rr, p.lon, p.lat) { it.getLong(1) to it.getDouble(2) }!!
-            }
+            val (sqlMp, offset) =
+                db.tx {
+                    one("SELECT milepost, offset_m FROM tp_locate(?, ?, ?)", rr, p.lon, p.lat) { it.getLong(1) to it.getDouble(2) }!!
+                }
             assertTrue(abs(sqlMp - mp) <= 1, "MP $mp: PostGIS says $sqlMp")
             assertTrue(offset < 0.5, "offset $offset")
-            val (lat, lon) = db.tx {
-                one("SELECT ST_Y(g), ST_X(g) FROM (SELECT tp_point_at(?, ?) g) q", DemoRailroad.BLUFF_LINE_ID, mp) { it.getDouble(1) to it.getDouble(2) }!!
-            }
+            val (lat, lon) =
+                db.tx {
+                    one("SELECT ST_Y(g), ST_X(g) FROM (SELECT tp_point_at(?, ?) g) q", DemoRailroad.BLUFF_LINE_ID, mp) { it.getDouble(1) to it.getDouble(2) }!!
+                }
             assertTrue(LinearReferencer.distance(p, tieplate.core.lrs.GeoPoint(lat, lon)) < 1.0, "point at MP $mp")
             val dist = db.tx { one("SELECT tp_distance_at(?, ?)", DemoRailroad.BLUFF_LINE_ID, mp) { it.getDouble(1) }!! }
             assertEquals(lrs.distanceAt(Milepost(mp)), dist, 0.01)
         }
         for ((a, b) in listOf(0L to 6_500L, 6_500L to 11_600L, 11_600L to 16_000L, 16_000L to 20_125L, 4_330L to 4_430L)) {
-            val sqlLen = db.tx {
-                one("SELECT ST_Length(tp_slice(?, ?, ?)::geography, false)", DemoRailroad.BLUFF_LINE_ID, a, b) { it.getDouble(1) }!!
-            }
+            val sqlLen =
+                db.tx {
+                    one("SELECT ST_Length(tp_slice(?, ?, ?)::geography, false)", DemoRailroad.BLUFF_LINE_ID, a, b) { it.getDouble(1) }!!
+                }
             val expected = lrs.distanceAt(Milepost(b)) - lrs.distanceAt(Milepost(a))
             assertEquals(expected, sqlLen, 1.0, "slice MP $a–$b")
         }

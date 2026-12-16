@@ -21,9 +21,17 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /** Uploads sealed records in device order, then pulls everyone else's. */
-class SyncEngine(private val repo: Repository, private val settings: Settings, private val key: () -> SigningKey, private val api: (Session) -> ApiClient) {
-
-    data class Outcome(val uploaded: Int, val pulled: Int, val error: String?)
+class SyncEngine(
+    private val repo: Repository,
+    private val settings: Settings,
+    private val key: () -> SigningKey,
+    private val api: (Session) -> ApiClient,
+) {
+    data class Outcome(
+        val uploaded: Int,
+        val pulled: Int,
+        val error: String?,
+    )
 
     suspend fun sync(): Outcome {
         val s = settings.session.value ?: return Outcome(0, 0, "Not signed in")
@@ -71,7 +79,10 @@ class SyncEngine(private val repo: Repository, private val settings: Settings, p
     }
 }
 
-class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+class SyncWorker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val container = (applicationContext as TieplateApp).container
         val outcome = container.sync.sync()

@@ -75,11 +75,20 @@ fun InspectionScreen(
 ) {
     var confirmDiscard by remember { mutableStateOf(false) }
     val line = ref.lines.first { it.id == draft.lineId }
-    val tracks = ref.segments.filter { it.lineId == draft.lineId }.map { it.trackName }.distinct()
+    val tracks =
+        ref.segments
+            .filter { it.lineId == draft.lineId }
+            .map { it.trackName }
+            .distinct()
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Column { Text("Inspection"); Text(line.name, style = MaterialTheme.typography.bodyMedium) } },
+                title = {
+                    Column {
+                        Text("Inspection")
+                        Text(line.name, style = MaterialTheme.typography.bodyMedium)
+                    }
+                },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = { IconButton(onClick = { confirmDiscard = true }) { Icon(Icons.Filled.Delete, "Discard draft") } },
             )
@@ -98,7 +107,13 @@ fun InspectionScreen(
                         MpField("To MP", draft.toMp, Modifier.weight(1f)) { v -> onChange { it.copy(toMp = v) } }
                         IconButton(onClick = onExtendToHere, enabled = hereMp != null) { Icon(Icons.Filled.MyLocation, "Set To MP from GPS") }
                     }
-                    hereMp?.let { Text("Now at MP ${Milepost(it).format(2)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    hereMp?.let {
+                        Text(
+                            "Now at MP ${Milepost(it).format(2)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     SectionTitle("Segments covered")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ref.segments.filter { it.lineId == draft.lineId }.forEach { seg ->
@@ -132,7 +147,20 @@ fun InspectionScreen(
                         tracks.forEach { t ->
                             FilterChip(
                                 selected = t in draft.tracksTraversed,
-                                onClick = { onChange { d -> d.copy(tracksTraversed = if (t in d.tracksTraversed) d.tracksTraversed - t else d.tracksTraversed + t) } },
+                                onClick = {
+                                    onChange { d ->
+                                        d.copy(
+                                            tracksTraversed =
+                                                if (t in
+                                                    d.tracksTraversed
+                                                ) {
+                                                    d.tracksTraversed - t
+                                                } else {
+                                                    d.tracksTraversed + t
+                                                },
+                                        )
+                                    }
+                                },
                                 label = { Text(t) },
                             )
                         }
@@ -155,8 +183,16 @@ fun InspectionScreen(
                 StatusRow(
                     TieplateColors.of(advice.severity),
                     "MP ${Milepost(d.milepost).format(2)} · ${d.defect.title}",
-                    subtitle = listOfNotNull(d.value?.let { tieplate.core.part213.RemedialAdvisor.fmt(it, d.defect.measure!!.unit) }, option?.label ?: "Choose a remedial action").joinToString(" · "),
-                    detail = "${d.defect.cfr} · ${c.label}" + if (d.photos.isNotEmpty()) " · ${d.photos.size} photo${if (d.photos.size > 1) "s" else ""}" else "",
+                    subtitle =
+                        listOfNotNull(
+                            d.value?.let {
+                                tieplate.core.part213.RemedialAdvisor
+                                    .fmt(it, d.defect.measure!!.unit)
+                            },
+                            option?.label ?: "Choose a remedial action",
+                        ).joinToString(" · "),
+                    detail =
+                        "${d.defect.cfr} · ${c.label}" + if (d.photos.isNotEmpty()) " · ${d.photos.size} photo${if (d.photos.size > 1) "s" else ""}" else "",
                     modifier = Modifier.clickable { onOpenDeviation(d.id) },
                 ) { option?.freightMph?.let { Pill("$it mph", TieplateColors.Soon) } }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -164,7 +200,10 @@ fun InspectionScreen(
             item {
                 SectionTitle("Remarks")
                 OutlinedTextField(
-                    draft.remarks, { v -> onChange { it.copy(remarks = v) } }, modifier = Modifier.fillMaxWidth(), minLines = 2,
+                    draft.remarks,
+                    { v -> onChange { it.copy(remarks = v) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
                     placeholder = { Text(if (draft.deviations.isEmpty()) "No exceptions taken." else "Optional") },
                 )
                 Spacer(Modifier.height(16.dp))
@@ -177,14 +216,24 @@ fun InspectionScreen(
             onDismissRequest = { confirmDiscard = false },
             title = { Text("Discard this draft?") },
             text = { Text("The draft is not signed, so nothing has been recorded yet. Discarding removes it from this device.") },
-            confirmButton = { TextButton(onClick = { confirmDiscard = false; onDiscard() }) { Text("Discard") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDiscard = false
+                    onDiscard()
+                }) { Text("Discard") }
+            },
             dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep") } },
         )
     }
 }
 
 @Composable
-private fun MpField(label: String, value: Long, modifier: Modifier, onValue: (Long) -> Unit) {
+private fun MpField(
+    label: String,
+    value: Long,
+    modifier: Modifier,
+    onValue: (Long) -> Unit,
+) {
     var text by remember(value) { mutableStateOf(Milepost(value).format(3)) }
     OutlinedTextField(
         text,
@@ -202,7 +251,10 @@ private fun MpField(label: String, value: Long, modifier: Modifier, onValue: (Lo
 /** Part 213 defects, searchable and grouped. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DefectPickerScreen(onPick: (DefectType) -> Unit, onBack: () -> Unit) {
+fun DefectPickerScreen(
+    onPick: (DefectType) -> Unit,
+    onBack: () -> Unit,
+) {
     var q by remember { mutableStateOf("") }
     val results = DefectCatalog.search(q).groupBy { it.group }
     Scaffold(
@@ -215,8 +267,12 @@ fun DefectPickerScreen(onPick: (DefectType) -> Unit, onBack: () -> Unit) {
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             OutlinedTextField(
-                q, { q = it }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text("Search defects or CFR section") }, leadingIcon = { Icon(Icons.Filled.Search, null) }, singleLine = true,
+                q,
+                { q = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                placeholder = { Text("Search defects or CFR section") },
+                leadingIcon = { Icon(Icons.Filled.Search, null) },
+                singleLine = true,
             )
             LazyColumn(contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 32.dp)) {
                 DefectGroup.entries.forEach { g ->
@@ -230,7 +286,12 @@ fun DefectPickerScreen(onPick: (DefectType) -> Unit, onBack: () -> Unit) {
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(d.title, style = MaterialTheme.typography.titleMedium)
-                                    Text(d.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                    Text(
+                                        d.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                    )
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Text(d.cfr, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

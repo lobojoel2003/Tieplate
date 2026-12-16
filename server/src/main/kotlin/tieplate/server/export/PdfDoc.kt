@@ -16,7 +16,11 @@ import java.util.Calendar
  * key/value grids and tables that break across pages, with a running
  * header and "page X of Y" footer added at the end.
  */
-class PdfDoc(private val title: String, private val headerRight: String, private val footerLeft: String) {
+class PdfDoc(
+    private val title: String,
+    private val headerRight: String,
+    private val footerLeft: String,
+) {
     private val doc = PDDocument()
     private val regular = PDType1Font(Standard14Fonts.FontName.HELVETICA)
     private val bold = PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD)
@@ -64,7 +68,11 @@ class PdfDoc(private val title: String, private val headerRight: String, private
         y -= h
     }
 
-    fun heading(text: String, size: Float = 15f, color: Color = navy) {
+    fun heading(
+        text: String,
+        size: Float = 15f,
+        color: Color = navy,
+    ) {
         ensure(size + 14f)
         space(4f)
         write(text, margin, y - size, bold, size, color)
@@ -78,14 +86,23 @@ class PdfDoc(private val title: String, private val headerRight: String, private
         y -= 8f
     }
 
-    fun subheading(text: String, size: Float = 11f) {
+    fun subheading(
+        text: String,
+        size: Float = 11f,
+    ) {
         ensure(size + 10f)
         space(3f)
         write(text, margin, y - size, bold, size, navy)
         y -= size + 5f
     }
 
-    fun para(text: String, size: Float = 9.5f, color: Color = Color.BLACK, font: PDType1Font? = null, indent: Float = 0f) {
+    fun para(
+        text: String,
+        size: Float = 9.5f,
+        color: Color = Color.BLACK,
+        font: PDType1Font? = null,
+        indent: Float = 0f,
+    ) {
         val f = font ?: regular
         val lines = wrap(clean(text), f, size, width - indent)
         for (l in lines) {
@@ -95,10 +112,17 @@ class PdfDoc(private val title: String, private val headerRight: String, private
         }
     }
 
-    fun monoPara(text: String, size: Float = 8f) = para(text, size, muted, mono)
+    fun monoPara(
+        text: String,
+        size: Float = 8f,
+    ) = para(text, size, muted, mono)
 
     /** Two-column label/value grid. */
-    fun keyValues(pairs: List<Pair<String, String>>, labelWidth: Float = 130f, size: Float = 9f) {
+    fun keyValues(
+        pairs: List<Pair<String, String>>,
+        labelWidth: Float = 130f,
+        size: Float = 9f,
+    ) {
         for ((k, v) in pairs) {
             val lines = wrap(clean(v), regular, size, width - labelWidth)
             ensure((size + 3f) * lines.size.coerceAtLeast(1))
@@ -109,9 +133,16 @@ class PdfDoc(private val title: String, private val headerRight: String, private
     }
 
     /** A table with wrapped cells; the header repeats after a page break. Widths are fractions of the text width. */
-    fun table(headers: List<String>, rows: List<List<String>>, widths: List<Float>, size: Float = 8f, emphasis: (Int) -> Color? = { null }) {
+    fun table(
+        headers: List<String>,
+        rows: List<List<String>>,
+        widths: List<Float>,
+        size: Float = 8f,
+        emphasis: (Int) -> Color? = { null },
+    ) {
         val cols = widths.map { it * width }
         val pad = 3f
+
         fun drawHeader() {
             val h = size + 2 * pad + 2f
             ensure(h + size + 8f)
@@ -158,7 +189,11 @@ class PdfDoc(private val title: String, private val headerRight: String, private
     }
 
     /** A coloured status box: a filled bar with a bold line of text and a detail line. */
-    fun callout(headline: String, detail: String, color: Color) {
+    fun callout(
+        headline: String,
+        detail: String,
+        color: Color,
+    ) {
         val detailLines = wrap(clean(detail), regular, 8.5f, width - 24f)
         val h = 18f + detailLines.size * 11f + 8f
         ensure(h + 4f)
@@ -225,7 +260,14 @@ class PdfDoc(private val title: String, private val headerRight: String, private
         return out.toByteArray()
     }
 
-    private fun write(text: String, x: Float, yy: Float, font: PDType1Font, size: Float, color: Color) {
+    private fun write(
+        text: String,
+        x: Float,
+        yy: Float,
+        font: PDType1Font,
+        size: Float,
+        color: Color,
+    ) {
         val c = cs!!
         c.beginText()
         c.setFont(font, size)
@@ -235,7 +277,12 @@ class PdfDoc(private val title: String, private val headerRight: String, private
         c.endText()
     }
 
-    private fun wrap(text: String, font: PDType1Font, size: Float, max: Float): List<String> {
+    private fun wrap(
+        text: String,
+        font: PDType1Font,
+        size: Float,
+        max: Float,
+    ): List<String> {
         val out = ArrayList<String>()
         for (rawLine in text.split('\n')) {
             var cur = StringBuilder()
@@ -261,7 +308,12 @@ class PdfDoc(private val title: String, private val headerRight: String, private
         return out
     }
 
-    private fun truncate(s: String, font: PDType1Font, size: Float, max: Float): String {
+    private fun truncate(
+        s: String,
+        font: PDType1Font,
+        size: Float,
+        max: Float,
+    ): String {
         if (font.getStringWidth(s) / 1000f * size <= max) return s
         var t = s
         while (t.isNotEmpty() && font.getStringWidth("$t...") / 1000f * size > max) t = t.dropLast(1)
@@ -269,11 +321,24 @@ class PdfDoc(private val title: String, private val headerRight: String, private
     }
 
     companion object {
-        private val replacements = mapOf(
-            '′' to "'", '″' to "\"", '⅛' to " 1/8", '⅜' to " 3/8", '⅝' to " 5/8", '⅞' to " 7/8",
-            '⁄' to "/", '−' to "-", '✓' to "OK", '→' to "->", '≤' to "<=", '≥' to ">=", ' ' to " ",
-            '\t' to "  ", '\r' to "",
-        )
+        private val replacements =
+            mapOf(
+                '′' to "'",
+                '″' to "\"",
+                '⅛' to " 1/8",
+                '⅜' to " 3/8",
+                '⅝' to " 5/8",
+                '⅞' to " 7/8",
+                '⁄' to "/",
+                '−' to "-",
+                '✓' to "OK",
+                '→' to "->",
+                '≤' to "<=",
+                '≥' to ">=",
+                ' ' to " ",
+                '\t' to "  ",
+                '\r' to "",
+            )
 
         /** Makes text safe for the standard 14 fonts (WinAnsi encoding). */
         fun clean(s: String): String {

@@ -10,7 +10,10 @@ import kotlin.math.sqrt
 
 /** A WGS 84 position in decimal degrees. */
 @Serializable
-public data class GeoPoint(val lat: Double, val lon: Double) {
+public data class GeoPoint(
+    val lat: Double,
+    val lon: Double,
+) {
     init {
         require(lat in -90.0..90.0) { "lat out of range: $lat" }
         require(lon in -180.0..180.0) { "lon out of range: $lon" }
@@ -21,7 +24,10 @@ public data class GeoPoint(val lat: Double, val lon: Double) {
     val lonE6: Long get() = Math.round(lon * 1e6)
 
     public companion object {
-        public fun ofE6(latE6: Long, lonE6: Long): GeoPoint = GeoPoint(latE6 / 1e6, lonE6 / 1e6)
+        public fun ofE6(
+            latE6: Long,
+            lonE6: Long,
+        ): GeoPoint = GeoPoint(latE6 / 1e6, lonE6 / 1e6)
     }
 }
 
@@ -31,7 +37,10 @@ public data class GeoPoint(val lat: Double, val lon: Double) {
  * positions between calibration points are interpolated linearly.
  */
 @Serializable
-public data class CalibrationPoint(val distanceMeters: Double, val milepost: Milepost)
+public data class CalibrationPoint(
+    val distanceMeters: Double,
+    val milepost: Milepost,
+)
 
 /** A railroad line: its centerline and its milepost calibration. */
 @Serializable
@@ -68,11 +77,14 @@ public data class LinearLocation(
  * sphere PostGIS uses for `geography` with `use_spheroid = false`), so the app
  * and the server's PostGIS functions agree to within centimetres.
  */
-public class LinearReferencer(public val line: LineGeometry) {
+public class LinearReferencer(
+    public val line: LineGeometry,
+) {
     private val pts = line.points
-    private val cumulative: DoubleArray = DoubleArray(pts.size).also { acc ->
-        for (i in 1 until pts.size) acc[i] = acc[i - 1] + distance(pts[i - 1], pts[i])
-    }
+    private val cumulative: DoubleArray =
+        DoubleArray(pts.size).also { acc ->
+            for (i in 1 until pts.size) acc[i] = acc[i - 1] + distance(pts[i - 1], pts[i])
+        }
     private val cal: List<CalibrationPoint> = line.calibration.sortedBy { it.distanceMeters }
 
     init {
@@ -109,12 +121,17 @@ public class LinearReferencer(public val line: LineGeometry) {
         return a.distanceMeters + t * (b.distanceMeters - a.distanceMeters)
     }
 
-    private inline fun bracket(x: Double, key: (CalibrationPoint) -> Double): Pair<CalibrationPoint, CalibrationPoint> =
+    private inline fun bracket(
+        x: Double,
+        key: (CalibrationPoint) -> Double,
+    ): Pair<CalibrationPoint, CalibrationPoint> =
         when (val idx = cal.indexOfFirst { key(it) >= x }) {
             // Beyond the last calibration point: extrapolate with the last pair.
             -1 -> cal[cal.size - 2] to cal[cal.size - 1]
+
             // Before the first: extrapolate with the first pair.
             0 -> cal[0] to cal[1]
+
             else -> cal[idx - 1] to cal[idx]
         }
 
@@ -132,7 +149,10 @@ public class LinearReferencer(public val line: LineGeometry) {
     public fun pointAt(mp: Milepost): GeoPoint = pointAtDistance(distanceAt(mp))
 
     /** The centerline between two mileposts, in milepost order. */
-    public fun slice(from: Milepost, to: Milepost): List<GeoPoint> {
+    public fun slice(
+        from: Milepost,
+        to: Milepost,
+    ): List<GeoPoint> {
         val d1 = distanceAt(minOf(from, to)).coerceIn(0.0, lengthMeters)
         val d2 = distanceAt(maxOf(from, to)).coerceIn(0.0, lengthMeters)
         val out = ArrayList<GeoPoint>()
@@ -169,11 +189,12 @@ public class LinearReferencer(public val line: LineGeometry) {
                 bestCross = bx * py - by * px
             }
         }
-        val side = when {
-            best < SIDE_TOLERANCE_M -> Side.ON
-            bestCross > 0 -> Side.LEFT
-            else -> Side.RIGHT
-        }
+        val side =
+            when {
+                best < SIDE_TOLERANCE_M -> Side.ON
+                bestCross > 0 -> Side.LEFT
+                else -> Side.RIGHT
+            }
         return LinearLocation(line.id, milepostAt(bestAlong), bestAlong, best, side, bestSnap)
     }
 
@@ -184,7 +205,10 @@ public class LinearReferencer(public val line: LineGeometry) {
         private const val SIDE_TOLERANCE_M = 0.5
 
         /** Great-circle distance in meters. */
-        public fun distance(a: GeoPoint, b: GeoPoint): Double {
+        public fun distance(
+            a: GeoPoint,
+            b: GeoPoint,
+        ): Double {
             val phi1 = Math.toRadians(a.lat)
             val phi2 = Math.toRadians(b.lat)
             val dPhi = phi2 - phi1
@@ -194,7 +218,11 @@ public class LinearReferencer(public val line: LineGeometry) {
         }
 
         /** Point a fraction [t] along the great circle from [a] to [b]. */
-        public fun interpolate(a: GeoPoint, b: GeoPoint, t: Double): GeoPoint {
+        public fun interpolate(
+            a: GeoPoint,
+            b: GeoPoint,
+            t: Double,
+        ): GeoPoint {
             if (t <= 0.0) return a
             if (t >= 1.0) return b
             val phi1 = Math.toRadians(a.lat)
@@ -212,7 +240,10 @@ public class LinearReferencer(public val line: LineGeometry) {
         }
 
         /** Initial bearing from [a] to [b] in degrees clockwise from north. */
-        public fun bearing(a: GeoPoint, b: GeoPoint): Double {
+        public fun bearing(
+            a: GeoPoint,
+            b: GeoPoint,
+        ): Double {
             val phi1 = Math.toRadians(a.lat)
             val phi2 = Math.toRadians(b.lat)
             val dLambda = Math.toRadians(b.lon - a.lon)
@@ -224,12 +255,18 @@ public class LinearReferencer(public val line: LineGeometry) {
 }
 
 /** Several lines: finds which one a GPS fix belongs to. */
-public class LineNetwork(lines: List<LineGeometry>) {
+public class LineNetwork(
+    lines: List<LineGeometry>,
+) {
     public val referencers: List<LinearReferencer> = lines.map { LinearReferencer(it) }
 
     /** The nearest line within [maxOffsetMeters], or null when the fix is off the railroad. */
-    public fun locate(p: GeoPoint, maxOffsetMeters: Double = 75.0): LinearLocation? =
-        referencers.map { it.locate(p) }
+    public fun locate(
+        p: GeoPoint,
+        maxOffsetMeters: Double = 75.0,
+    ): LinearLocation? =
+        referencers
+            .map { it.locate(p) }
             .filter { it.offsetMeters <= maxOffsetMeters }
             .minByOrNull { it.offsetMeters }
 

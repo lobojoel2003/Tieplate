@@ -13,7 +13,9 @@ import kotlin.math.roundToLong
  */
 @JvmInline
 @Serializable
-public value class Sixteenths(public val value: Int) : Comparable<Sixteenths> {
+public value class Sixteenths(
+    public val value: Int,
+) : Comparable<Sixteenths> {
     override fun compareTo(other: Sixteenths): Int = value.compareTo(other.value)
 
     public val inches: Double get() = value / 16.0
@@ -27,12 +29,13 @@ public value class Sixteenths(public val value: Int) : Comparable<Sixteenths> {
         val whole = rest / 16
         val num = rest % 16
         val glyph = fractionGlyph(num)
-        val inchPart = when {
-            num == 0 -> "$whole″"
-            glyph != null -> if (whole == 0) "$glyph″" else "$whole$glyph″"
-            whole == 0 -> "$num⁄16″"
-            else -> "$whole $num⁄16″"
-        }
+        val inchPart =
+            when {
+                num == 0 -> "$whole″"
+                glyph != null -> if (whole == 0) "$glyph″" else "$whole$glyph″"
+                whole == 0 -> "$num⁄16″"
+                else -> "$whole $num⁄16″"
+            }
         return if (feet > 0) "$sign$feet′ $inchPart" else "$sign$inchPart"
     }
 
@@ -53,7 +56,12 @@ public value class Sixteenths(public val value: Int) : Comparable<Sixteenths> {
     public companion object {
         public fun ofInches(inches: Double): Sixteenths = Sixteenths((inches * 16).roundToLong().toInt())
 
-        public fun of(feet: Int = 0, inches: Int = 0, numerator: Int = 0, denominator: Int = 1): Sixteenths {
+        public fun of(
+            feet: Int = 0,
+            inches: Int = 0,
+            numerator: Int = 0,
+            denominator: Int = 1,
+        ): Sixteenths {
             require(denominator in listOf(1, 2, 4, 8, 16)) { "Denominator must be 1, 2, 4, 8 or 16" }
             return Sixteenths(feet * 12 * 16 + inches * 16 + numerator * (16 / denominator))
         }
@@ -63,19 +71,30 @@ public value class Sixteenths(public val value: Int) : Comparable<Sixteenths> {
          * `3/8`, `1 1/2`. Results are rounded to the nearest sixteenth.
          */
         public fun parse(text: String): Sixteenths? {
-            val t = text.trim()
-                .replace('′', '\'').replace('″', '"').replace('’', '\'').replace('”', '"')
-                .replace("¼", " 1/4").replace("½", " 1/2").replace("¾", " 3/4")
-                .replace("⅛", " 1/8").replace("⅜", " 3/8").replace("⅝", " 5/8").replace("⅞", " 7/8")
-                .replace(Regex("\\s+"), " ")
-                .trim()
+            val t =
+                text
+                    .trim()
+                    .replace('′', '\'')
+                    .replace('″', '"')
+                    .replace('’', '\'')
+                    .replace('”', '"')
+                    .replace("¼", " 1/4")
+                    .replace("½", " 1/2")
+                    .replace("¾", " 3/4")
+                    .replace("⅛", " 1/8")
+                    .replace("⅜", " 3/8")
+                    .replace("⅝", " 5/8")
+                    .replace("⅞", " 7/8")
+                    .replace(Regex("\\s+"), " ")
+                    .trim()
             if (t.isEmpty()) return null
             val feetMatch = Regex("""^(-?\d+)\s*'\s*(.*)$""").find(t)
-            val (feet, rest) = if (feetMatch != null) {
-                feetMatch.groupValues[1].toInt() to feetMatch.groupValues[2]
-            } else {
-                0 to t
-            }
+            val (feet, rest) =
+                if (feetMatch != null) {
+                    feetMatch.groupValues[1].toInt() to feetMatch.groupValues[2]
+                } else {
+                    0 to t
+                }
             val inches = parseInches(rest.removeSuffix("\"").trim()) ?: if (rest.isBlank()) 0.0 else return null
             val total = feet * 12.0 + inches
             return ofInches(total)
@@ -101,18 +120,22 @@ public value class Sixteenths(public val value: Int) : Comparable<Sixteenths> {
             return null
         }
 
-        private fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
+        private fun gcd(
+            a: Int,
+            b: Int,
+        ): Int = if (b == 0) a else gcd(b, a % b)
 
-        private fun fractionGlyph(sixteenths: Int): String? = when (sixteenths) {
-            2 -> "⅛"
-            4 -> "¼"
-            6 -> "⅜"
-            8 -> "½"
-            10 -> "⅝"
-            12 -> "¾"
-            14 -> "⅞"
-            else -> null
-        }
+        private fun fractionGlyph(sixteenths: Int): String? =
+            when (sixteenths) {
+                2 -> "⅛"
+                4 -> "¼"
+                6 -> "⅜"
+                8 -> "½"
+                10 -> "⅝"
+                12 -> "¾"
+                14 -> "⅞"
+                else -> null
+            }
     }
 }
 
@@ -125,19 +148,22 @@ public value class Sixteenths(public val value: Int) : Comparable<Sixteenths> {
  */
 @JvmInline
 @Serializable
-public value class Milepost(public val thousandths: Long) : Comparable<Milepost> {
+public value class Milepost(
+    public val thousandths: Long,
+) : Comparable<Milepost> {
     override fun compareTo(other: Milepost): Int = thousandths.compareTo(other.thousandths)
 
     public val miles: Double get() = thousandths / 1000.0
 
     public fun format(decimals: Int = 2): String {
         require(decimals in 0..3)
-        val scale = when (decimals) {
-            0 -> 1000L
-            1 -> 100L
-            2 -> 10L
-            else -> 1L
-        }
+        val scale =
+            when (decimals) {
+                0 -> 1000L
+                1 -> 100L
+                2 -> 10L
+                else -> 1L
+            }
         val rounded = Math.floorDiv(thousandths + scale / 2, scale) * scale
         val whole = Math.floorDiv(rounded, 1000L)
         val frac = Math.floorMod(rounded, 1000L)
@@ -149,12 +175,18 @@ public value class Milepost(public val thousandths: Long) : Comparable<Milepost>
     override fun toString(): String = "MP ${format(3)}"
 
     public operator fun plus(other: Milepost): Milepost = Milepost(thousandths + other.thousandths)
+
     public operator fun minus(other: Milepost): Milepost = Milepost(thousandths - other.thousandths)
 
     public companion object {
         public fun of(miles: Double): Milepost = Milepost((miles * 1000).roundToLong())
 
         public fun parse(text: String): Milepost? =
-            text.trim().removePrefix("MP").trim().toDoubleOrNull()?.let { of(it) }
+            text
+                .trim()
+                .removePrefix("MP")
+                .trim()
+                .toDoubleOrNull()
+                ?.let { of(it) }
     }
 }

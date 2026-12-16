@@ -1,0 +1,24 @@
+name: Part 213 rule check
+description: A limit, schedule or remedial action that does not match the regulation
+labels: [rules]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Section of 49 CFR Part 213
+      placeholder: "213.63(a)"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What Tieplate does
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What the regulation says
+      description: Quote the text or table and link the eCFR.
+    validations:
+      required: true

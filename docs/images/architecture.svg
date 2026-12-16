@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="Tieplate architecture">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B6770"/>
+    </marker>
+    <style>
+      .t { font-family: Inter, Segoe UI, Helvetica Neue, Arial, sans-serif; fill: #15202B; }
+      .h { font-size: 19px; font-weight: 800; }
+      .s { font-size: 14px; fill: #4F5B64; }
+      .m { font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #4F5B64; }
+      .lbl { font-size: 13px; font-weight: 700; fill: #5B6770; }
+      .box { fill: #FFFFFF; stroke: #D5DAE0; stroke-width: 1.5; }
+      .accent { fill: #F2A900; }
+    </style>
+  </defs>
+  <rect width="1200" height="560" rx="20" fill="#F4F6F8"/>
+
+  <!-- Android -->
+  <g transform="translate(36 40)">
+    <rect class="box" width="330" height="300" rx="16"/>
+    <rect class="accent" width="330" height="6" rx="3"/>
+    <text class="t h" x="22" y="42">Android app</text>
+    <text class="t s" x="22" y="64">Offline-first, on the hi-rail truck</text>
+    <text class="t s" x="22" y="100">• GPS → milepost on the line's own</text>
+    <text class="t s" x="36" y="120">calibrated centerline</text>
+    <text class="t s" x="22" y="146">• Part 213 defect list and the speed</text>
+    <text class="t s" x="36" y="166">or remedial action the class allows</text>
+    <text class="t s" x="22" y="192">• Sign and lock: Ed25519 key wrapped</text>
+    <text class="t s" x="36" y="212">by the Android Keystore</text>
+    <text class="t s" x="22" y="238">• Room / SQLite, append-only triggers,</text>
+    <text class="t s" x="36" y="258">per-device record chain</text>
+    <text class="t m" x="22" y="286">Kotlin · Jetpack Compose</text>
+  </g>
+
+  <!-- Core -->
+  <g transform="translate(36 372)">
+    <rect width="1128" height="150" rx="16" fill="#0F2A3D"/>
+    <text class="t h" x="22" y="40" fill="#FFFFFF" style="fill:#FFFFFF">core: one Kotlin module, compiled into the app and the server</text>
+    <g font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700">
+      <rect x="22" y="62" width="200" height="64" rx="10" fill="#173B54"/><text x="122" y="90" text-anchor="middle" fill="#FFC94D">Part 213 rules</text><text x="122" y="111" text-anchor="middle" fill="#A9BCCB" font-weight="400">limits · advice · schedule</text>
+      <rect x="240" y="62" width="200" height="64" rx="10" fill="#173B54"/><text x="340" y="90" text-anchor="middle" fill="#FFC94D">Linear referencing</text><text x="340" y="111" text-anchor="middle" fill="#A9BCCB" font-weight="400">GPS ↔ milepost</text>
+      <rect x="458" y="62" width="200" height="64" rx="10" fill="#173B54"/><text x="558" y="90" text-anchor="middle" fill="#FFC94D">Canonical JSON</text><text x="558" y="111" text-anchor="middle" fill="#A9BCCB" font-weight="400">SHA-256 · Ed25519</text>
+      <rect x="676" y="62" width="200" height="64" rx="10" fill="#173B54"/><text x="776" y="90" text-anchor="middle" fill="#FFC94D">Record model</text><text x="776" y="111" text-anchor="middle" fill="#A9BCCB" font-weight="400">records · amendments</text>
+      <rect x="894" y="62" width="212" height="64" rx="10" fill="#173B54"/><text x="1000" y="90" text-anchor="middle" fill="#FFC94D">Track state</text><text x="1000" y="111" text-anchor="middle" fill="#A9BCCB" font-weight="400">due · open defects · CSV</text>
+    </g>
+  </g>
+
+  <!-- Server -->
+  <g transform="translate(446 40)">
+    <rect class="box" width="330" height="300" rx="16"/>
+    <rect class="accent" width="330" height="6" rx="3"/>
+    <text class="t h" x="22" y="42">Server</text>
+    <text class="t s" x="22" y="64">Ktor, one jar or one container</text>
+    <text class="t s" x="22" y="100">• Verifies hashes, signature, author,</text>
+    <text class="t s" x="36" y="120">device chain on every upload</text>
+    <text class="t s" x="22" y="146">• Links each record into the railroad's</text>
+    <text class="t s" x="36" y="166">SHA-256 ledger chain</text>
+    <text class="t s" x="22" y="192">• Roadmaster map and dashboard</text>
+    <text class="t s" x="22" y="218">• Audit packet PDF, CSV exports</text>
+    <text class="t s" x="22" y="244">• Argon2id passwords, bearer tokens</text>
+    <text class="t m" x="22" y="286">/api/v1 · tieplate-server verify</text>
+  </g>
+
+  <!-- Database -->
+  <g transform="translate(856 40)">
+    <rect class="box" width="308" height="300" rx="16"/>
+    <rect class="accent" width="308" height="6" rx="3"/>
+    <text class="t h" x="22" y="42">PostgreSQL + PostGIS</text>
+    <text class="t s" x="22" y="64">The system of record</text>
+    <text class="t s" x="22" y="100">• ledger: append-only, triggers</text>
+    <text class="t s" x="36" y="120">refuse UPDATE, DELETE, TRUNCATE</text>
+    <text class="t s" x="22" y="146">• Amendments in their own table</text>
+    <text class="t s" x="22" y="172">• tp_locate, tp_slice, tp_point_at:</text>
+    <text class="t s" x="36" y="192">linear referencing in SQL</text>
+    <text class="t s" x="22" y="218">• Lines, calibration, segments</text>
+    <text class="t m" x="22" y="286">Flyway migrations</text>
+  </g>
+
+  <!-- arrows -->
+  <line x1="372" y1="160" x2="440" y2="160" stroke="#5B6770" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text class="t lbl" x="376" y="148">HTTPS</text>
+  <line x1="440" y1="214" x2="372" y2="214" stroke="#5B6770" stroke-width="2.5" marker-end="url(#arr)" stroke-dasharray="6 5"/>
+  <text class="t lbl" x="378" y="236">pull</text>
+  <line x1="782" y1="186" x2="850" y2="186" stroke="#5B6770" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text class="t lbl" x="790" y="174">JDBC</text>
+  <line x1="200" y1="342" x2="200" y2="366" stroke="#F2A900" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="610" y1="342" x2="610" y2="366" stroke="#F2A900" stroke-width="3" marker-end="url(#arr)"/>
+</svg>

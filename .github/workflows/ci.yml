@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TIEPLATE_BUILD_NUMBER: ${{ github.run_number }}
+  KTLINT_VERSION: "1.8.0"
+
+jobs:
+  style:
+    name: Style (ktlint, detekt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: ktlint
+        run: |
+          curl -sSfL -o ktlint "https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint"
+          chmod +x ktlint
+          ./ktlint --reporter=plain "core/src/**/*.kt" "server/src/**/*.kt" "app/src/**/*.kt" "**/*.kts"
+      - name: detekt
+        run: ./gradlew detekt -Ptieplate.skipAndroid=true
+
+  core-server:
+    name: Core and server (PostGIS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: tieplate
+          POSTGRES_USER: tieplate
+          POSTGRES_PASSWORD: tieplate
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tieplate"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TIEPLATE_TEST_DB_URL: jdbc:postgresql://localhost:5432/tieplate
+      TIEPLATE_TEST_DB_USER: tieplate
+      TIEPLATE_TEST_DB_PASSWORD: tieplate
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Print version
+        run: ./gradlew -q printVersion -Ptieplate.skipAndroid=true
+      - name: Test core and server
+        run: ./gradlew :core:test :server:test :server:distZip -Ptieplate.skipAndroid=true
+      - name: Verify the demo ledger from the command line
+        run: |
+          PGPASSWORD=tieplate psql -h localhost -U tieplate -d tieplate -c "CREATE DATABASE smoke"
+          export TIEPLATE_DB_URL=jdbc:postgresql://localhost:5432/smoke TIEPLATE_DEMO=true PORT=8099
+          unzip -q server/build/distributions/tieplate-server-*.zip -d /tmp/dist
+          /tmp/dist/tieplate-server-*/bin/tieplate-server serve > /tmp/server.log 2>&1 &
+          SERVER_PID=$!
+          for i in $(seq 1 60); do curl -sf localhost:8099/healthz && break; sleep 2; done
+          curl -sf localhost:8099/api/v1/version
+          kill "$SERVER_PID"
+          /tmp/dist/tieplate-server-*/bin/tieplate-server verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-server-test-reports
+          path: |
+            core/build/reports/tests
+            server/build/reports/tests
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tieplate-server-dist
+          path: server/build/distributions/*.zip
+
+  android:
+    name: Android (lint, unit and screenshot tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint, test and build
+        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+      - name: Record screenshots
+        run: ./gradlew :app:recordRoborazziDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tieplate-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-screenshots
+          path: app/build/outputs/roborazzi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-reports
+          path: |
+            app/build/reports
+          if-no-files-found: ignore
+
+  android-emulator:
+    name: Android emulator smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build test APKs
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Run on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew :app:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-emulator-reports
+          path: app/build/reports/androidTests
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: tieplate-server:ci
+          build-args: |
+            TIEPLATE_BUILD_NUMBER=${{ github.run_number }}
+            GITHUB_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Image runs
+        run: docker run --rm tieplate-server:ci version

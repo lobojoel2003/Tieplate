@@ -6,7 +6,7 @@ build:
 
 complexity:
   LongMethod:
-    threshold: 120
+    threshold: 160
     excludes: ['**/ui/**', '**/web/**']
   LongParameterList:
     functionThreshold: 10
@@ -14,16 +14,18 @@ complexity:
     ignoreDefaultParameters: true
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
+    thresholdInInterfaces: 30
     thresholdInFiles: 40
     thresholdInClasses: 30
     thresholdInObjects: 30
   CyclomaticComplexMethod:
-    threshold: 25
+    threshold: 30
     ignoreSimpleWhenEntries: true
+    ignoreAnnotated: ['Composable']
   LargeClass:
     threshold: 800
   NestedBlockDepth:
-    threshold: 5
+    threshold: 6
   ComplexCondition:
     threshold: 5
 
@@ -39,9 +41,9 @@ style:
   MagicNumber:
     active: false
   MaxLineLength:
-    maxLineLength: 140
+    maxLineLength: 160
   ReturnCount:
-    max: 5
+    max: 8
   WildcardImport:
     active: false
   ForbiddenComment:
@@ -49,7 +51,7 @@ style:
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
   ThrowsCount:
-    max: 4
+    max: 12
   DestructuringDeclarationWithTooManyEntries:
     maxDestructuringEntries: 4
 

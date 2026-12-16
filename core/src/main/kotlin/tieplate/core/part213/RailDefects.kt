@@ -75,11 +75,13 @@ public enum class RemedialActionCode(
 
     /** Speed allowed on track of class [c] under this note, or null when the note does not set one. */
     public fun freightSpeedFor(c: TrackClass): Int? {
-        val cap = when (this) {
-            // C and D only impose 30 mph on Classes 3 through 5.
-            C, D -> if (c.rank >= 3) 30 else null
-            else -> freightCapMph
-        } ?: return null
+        val cap =
+            when (this) {
+                // C and D only impose 30 mph on Classes 3 through 5.
+                C, D -> if (c.rank >= 3) 30 else null
+
+                else -> freightCapMph
+            } ?: return null
         return minOf(cap, c.maxFreightMph)
     }
 }
@@ -93,7 +95,9 @@ public enum class RailSizing { PERCENT_HEAD_AREA, LENGTH, NONE }
  * for example "E and H".
  */
 @Serializable
-public data class RailRemedy(val codes: List<RemedialActionCode>) {
+public data class RailRemedy(
+    val codes: List<RemedialActionCode>,
+) {
     val label: String get() = codes.joinToString(" and ") { it.code }
 }
 
@@ -118,67 +122,85 @@ public object RailDefectTable {
 
     private fun r(vararg codes: RemedialActionCode) = RailRemedy(codes.toList())
 
-    private val fissureRows = listOf(
-        Row(5, 70, listOf(r(RemedialActionCode.B))),
-        Row(70, 100, listOf(r(RemedialActionCode.A2))),
-        Row(100, null, listOf(r(RemedialActionCode.A))),
-    )
+    private val fissureRows =
+        listOf(
+            Row(5, 70, listOf(r(RemedialActionCode.B))),
+            Row(70, 100, listOf(r(RemedialActionCode.A2))),
+            Row(100, null, listOf(r(RemedialActionCode.A))),
+        )
 
-    private val detailFractureRows = listOf(
-        Row(5, 25, listOf(r(RemedialActionCode.C))),
-        Row(25, 80, listOf(r(RemedialActionCode.D))),
-        Row(80, 100, listOf(r(RemedialActionCode.A2), r(RemedialActionCode.E, RemedialActionCode.H))),
-        Row(100, null, listOf(r(RemedialActionCode.A), r(RemedialActionCode.E, RemedialActionCode.H))),
-    )
+    private val detailFractureRows =
+        listOf(
+            Row(5, 25, listOf(r(RemedialActionCode.C))),
+            Row(25, 80, listOf(r(RemedialActionCode.D))),
+            Row(80, 100, listOf(r(RemedialActionCode.A2), r(RemedialActionCode.E, RemedialActionCode.H))),
+            Row(100, null, listOf(r(RemedialActionCode.A), r(RemedialActionCode.E, RemedialActionCode.H))),
+        )
 
     // Lengths in sixteenths of an inch.
-    private val splitRows = listOf(
-        Row(0, 32, listOf(r(RemedialActionCode.H, RemedialActionCode.F))),
-        Row(32, 64, listOf(r(RemedialActionCode.I, RemedialActionCode.G))),
-        Row(64, null, listOf(r(RemedialActionCode.B))),
-    )
+    private val splitRows =
+        listOf(
+            Row(0, 32, listOf(r(RemedialActionCode.H, RemedialActionCode.F))),
+            Row(32, 64, listOf(r(RemedialActionCode.I, RemedialActionCode.G))),
+            Row(64, null, listOf(r(RemedialActionCode.B))),
+        )
 
-    private val boltHoleRows = listOf(
-        Row(0, 16, listOf(r(RemedialActionCode.H, RemedialActionCode.F))),
-        Row(16, 24, listOf(r(RemedialActionCode.H, RemedialActionCode.G))),
-        Row(24, null, listOf(r(RemedialActionCode.B))),
-    )
+    private val boltHoleRows =
+        listOf(
+            Row(0, 16, listOf(r(RemedialActionCode.H, RemedialActionCode.F))),
+            Row(16, 24, listOf(r(RemedialActionCode.H, RemedialActionCode.G))),
+            Row(24, null, listOf(r(RemedialActionCode.B))),
+        )
 
-    private val brokenBaseRows = listOf(
-        Row(0, 96, listOf(r(RemedialActionCode.D))),
-        Row(96, null, listOf(r(RemedialActionCode.A), r(RemedialActionCode.E, RemedialActionCode.I))),
-    )
+    private val brokenBaseRows =
+        listOf(
+            Row(0, 96, listOf(r(RemedialActionCode.D))),
+            Row(96, null, listOf(r(RemedialActionCode.A), r(RemedialActionCode.E, RemedialActionCode.I))),
+        )
 
-    internal fun rowsFor(kind: RailDefectKind): List<Row> = when (kind) {
-        RailDefectKind.TRANSVERSE_FISSURE, RailDefectKind.COMPOUND_FISSURE -> fissureRows
-        RailDefectKind.DETAIL_FRACTURE, RailDefectKind.ENGINE_BURN_FRACTURE, RailDefectKind.DEFECTIVE_WELD -> detailFractureRows
-        RailDefectKind.HORIZONTAL_SPLIT_HEAD, RailDefectKind.VERTICAL_SPLIT_HEAD, RailDefectKind.SPLIT_WEB,
-        RailDefectKind.PIPED_RAIL, RailDefectKind.HEAD_WEB_SEPARATION,
-        -> splitRows
-        RailDefectKind.BOLT_HOLE_CRACK -> boltHoleRows
-        RailDefectKind.BROKEN_BASE -> brokenBaseRows
-        RailDefectKind.ORDINARY_BREAK -> listOf(Row(null, null, listOf(r(RemedialActionCode.A), r(RemedialActionCode.E))))
-        RailDefectKind.DAMAGED_RAIL -> listOf(Row(null, null, listOf(r(RemedialActionCode.D))))
-        RailDefectKind.FLATTENED_RAIL, RailDefectKind.CRUSHED_HEAD -> listOf(Row(null, null, listOf(r(RemedialActionCode.H))))
-    }
+    internal fun rowsFor(kind: RailDefectKind): List<Row> =
+        when (kind) {
+            RailDefectKind.TRANSVERSE_FISSURE, RailDefectKind.COMPOUND_FISSURE -> fissureRows
+
+            RailDefectKind.DETAIL_FRACTURE, RailDefectKind.ENGINE_BURN_FRACTURE, RailDefectKind.DEFECTIVE_WELD -> detailFractureRows
+
+            RailDefectKind.HORIZONTAL_SPLIT_HEAD, RailDefectKind.VERTICAL_SPLIT_HEAD, RailDefectKind.SPLIT_WEB,
+            RailDefectKind.PIPED_RAIL, RailDefectKind.HEAD_WEB_SEPARATION,
+            -> splitRows
+
+            RailDefectKind.BOLT_HOLE_CRACK -> boltHoleRows
+
+            RailDefectKind.BROKEN_BASE -> brokenBaseRows
+
+            RailDefectKind.ORDINARY_BREAK -> listOf(Row(null, null, listOf(r(RemedialActionCode.A), r(RemedialActionCode.E))))
+
+            RailDefectKind.DAMAGED_RAIL -> listOf(Row(null, null, listOf(r(RemedialActionCode.D))))
+
+            RailDefectKind.FLATTENED_RAIL, RailDefectKind.CRUSHED_HEAD -> listOf(Row(null, null, listOf(r(RemedialActionCode.H))))
+        }
 
     /**
      * Remedies for a defect of [kind] with size [value] (percent of head area, or
      * length in sixteenths). [breakOut] marks a break out in the rail head, which
      * calls for remedial action A on split and bolt hole defects.
      */
-    public fun remedies(kind: RailDefectKind, value: Long?, breakOut: Boolean = false): List<RailRemedy> {
+    public fun remedies(
+        kind: RailDefectKind,
+        value: Long?,
+        breakOut: Boolean = false,
+    ): List<RailRemedy> {
         if (breakOut && kind.allowsBreakOut) return listOf(r(RemedialActionCode.A))
         val rows = rowsFor(kind)
         if (kind.sizing == RailSizing.NONE || value == null) {
             return if (kind.sizing == RailSizing.NONE) rows.first().remedies else emptyList()
         }
-        val row = rows.firstOrNull { row ->
-            when (kind.sizing) {
-                RailSizing.PERCENT_HEAD_AREA -> (row.from == null || value >= row.from) && (row.to == null || value < row.to)
-                else -> (row.from == null || value > row.from) && (row.to == null || value <= row.to)
+        val row =
+            rows.firstOrNull { row ->
+                when (kind.sizing) {
+                    RailSizing.PERCENT_HEAD_AREA -> (row.from == null || value >= row.from) && (row.to == null || value < row.to)
+                    else -> (row.from == null || value > row.from) && (row.to == null || value <= row.to)
+                }
             }
-        }
         return row?.remedies ?: emptyList()
     }
 }

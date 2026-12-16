@@ -1,0 +1,42 @@
+# Tieplate server with PostgreSQL and PostGIS.
+#
+#   docker compose up -d                 # production-style, empty database
+#   TIEPLATE_DEMO=true docker compose up # with the fictional demo railroad
+#
+# Put the server behind HTTPS (a reverse proxy such as Caddy or nginx) before
+# devices connect to it: the Android app only talks to https:// servers.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tieplate
+      POSTGRES_USER: tieplate
+      POSTGRES_PASSWORD: ${TIEPLATE_DB_PASSWORD:-change-me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tieplate"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  server:
+    image: ghcr.io/lobojoel2003/tieplate-server:${TIEPLATE_VERSION:-latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TIEPLATE_DB_URL: jdbc:postgresql://db:5432/tieplate
+      TIEPLATE_DB_USER: tieplate
+      TIEPLATE_DB_PASSWORD: ${TIEPLATE_DB_PASSWORD:-change-me}
+      TIEPLATE_DEMO: ${TIEPLATE_DEMO:-false}
+      TIEPLATE_ADMIN_USER: ${TIEPLATE_ADMIN_USER:-}
+      TIEPLATE_ADMIN_PASSWORD: ${TIEPLATE_ADMIN_PASSWORD:-}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

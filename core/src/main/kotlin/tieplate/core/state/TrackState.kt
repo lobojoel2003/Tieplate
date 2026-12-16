@@ -27,8 +27,9 @@ public data class OpenDefect(
     val deviation: Deviation,
 ) {
     val isSlowOrder: Boolean
-        get() = deviation.remedy.freightMph != null &&
-            deviation.remedy.type != RemedialType.REPAIRED
+        get() =
+            deviation.remedy.freightMph != null &&
+                deviation.remedy.type != RemedialType.REPAIRED
 }
 
 @Serializable
@@ -41,7 +42,6 @@ public data class SegmentStatus(
 
 /** Derives the current state of the railroad from signed records. Shared by the app and the server. */
 public object TrackState {
-
     /** Order from most to least urgent, used to pick a segment's colour. */
     public val urgency: List<DueState> =
         listOf(DueState.OVERDUE, DueState.NEVER, DueState.DUE_SOON, DueState.BEFORE_USE, DueState.DUE, DueState.OK)
@@ -66,36 +66,49 @@ public object TrackState {
         records.filter { it.kind == RecordKind.INSPECTION }.map { it to Records.inspectionOf(it) }
 
     public fun openDefects(records: List<SignedRecord>): List<OpenDefect> {
-        val closed = records.filter { it.kind == RecordKind.REMEDIATION }
-            .map { Records.remediationOf(it) }
-            .map { it.inspectionRecordId to it.deviationId }
-            .toSet()
-        return inspections(records).flatMap { (r, p) ->
-            p.deviations
-                .filter { it.remedy.type.leavesDefectOpen && (r.recordId to it.id) !in closed }
-                .map { OpenDefect(r.recordId, p.date, p.lineId, p.trackName, p.inspector.name, it) }
-        }.sortedWith(compareBy({ it.lineId }, { it.deviation.milepost }))
+        val closed =
+            records
+                .filter { it.kind == RecordKind.REMEDIATION }
+                .map { Records.remediationOf(it) }
+                .map { it.inspectionRecordId to it.deviationId }
+                .toSet()
+        return inspections(records)
+            .flatMap { (r, p) ->
+                p.deviations
+                    .filter { it.remedy.type.leavesDefectOpen && (r.recordId to it.id) !in closed }
+                    .map { OpenDefect(r.recordId, p.date, p.lineId, p.trackName, p.inspector.name, it) }
+            }.sortedWith(compareBy({ it.lineId }, { it.deviation.milepost }))
     }
 
-    public fun segmentStatuses(ref: ReferenceData, records: List<SignedRecord>, today: LocalDate): List<SegmentStatus> {
+    public fun segmentStatuses(
+        ref: ReferenceData,
+        records: List<SignedRecord>,
+        today: LocalDate,
+    ): List<SegmentStatus> {
         val insp = inspections(records)
         return ref.segments.map { seg ->
-            val trackDates = insp.filter { (_, p) -> seg.id in p.segmentIds && p.type != InspectionType.SWITCHES }
-                .map { LocalDate.parse(it.second.date) }
-            val switchDates = insp.filter { (_, p) -> seg.id in p.segmentIds && p.type == InspectionType.SWITCHES }
-                .map { LocalDate.parse(it.second.date) }
+            val trackDates =
+                insp
+                    .filter { (_, p) -> seg.id in p.segmentIds && p.type != InspectionType.SWITCHES }
+                    .map { LocalDate.parse(it.second.date) }
+            val switchDates =
+                insp
+                    .filter { (_, p) -> seg.id in p.segmentIds && p.type == InspectionType.SWITCHES }
+                    .map { LocalDate.parse(it.second.date) }
             val track = InspectionSchedule.status(seg.schedule, trackDates, today)
-            val switches = if (seg.turnouts > 0) {
-                InspectionSchedule.status(seg.schedule, switchDates, today, Frequency.SWITCHES_MONTHLY)
-            } else {
-                null
-            }
+            val switches =
+                if (seg.turnouts > 0) {
+                    InspectionSchedule.status(seg.schedule, switchDates, today, Frequency.SWITCHES_MONTHLY)
+                } else {
+                    null
+                }
             SegmentStatus(seg, track, switches, worst(track.state, switches?.state))
         }
     }
 
     /** Amendments grouped by the record id they amend. */
     public fun amendmentsByRecord(records: List<SignedRecord>): Map<String, List<SignedRecord>> =
-        records.filter { it.kind == RecordKind.AMENDMENT }
+        records
+            .filter { it.kind == RecordKind.AMENDMENT }
             .groupBy { Records.amendmentOf(it).amendsRecordId }
 }

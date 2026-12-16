@@ -1,6 +1,7 @@
 package tieplate.app.domain
 
 import kotlinx.serialization.Serializable
+import tieplate.core.lrs.GeoPoint
 import tieplate.core.part213.Advice
 import tieplate.core.part213.AdviceRequest
 import tieplate.core.part213.DefectCatalog
@@ -20,7 +21,6 @@ import tieplate.core.record.PhotoRef
 import tieplate.core.record.RailSide
 import tieplate.core.record.ReferenceData
 import tieplate.core.record.TrackSegment
-import tieplate.core.lrs.GeoPoint
 import tieplate.core.units.Sixteenths
 import java.util.UUID
 
@@ -50,14 +50,26 @@ data class DraftDeviation(
 
     /** The measured value in the defect's unit, or null when blank or unreadable. */
     val value: Long?
-        get() = when (defect.measure?.unit) {
-            null -> null
-            MeasureUnit.SIXTEENTHS_INCH -> Sixteenths.parse(valueText)?.value?.toLong()
-            MeasureUnit.COUNT, MeasureUnit.PERCENT_HEAD_AREA -> valueText.trim().removeSuffix("%").trim().toLongOrNull()
-        }
+        get() =
+            when (defect.measure?.unit) {
+                null -> {
+                    null
+                }
 
-    fun advice(trackClass: TrackClass): Advice =
-        RemedialAdvisor.advise(AdviceRequest(defect, trackClass, value, sharpCurveOrTurnout, breakOut))
+                MeasureUnit.SIXTEENTHS_INCH -> {
+                    Sixteenths.parse(valueText)?.value?.toLong()
+                }
+
+                MeasureUnit.COUNT, MeasureUnit.PERCENT_HEAD_AREA -> {
+                    valueText
+                        .trim()
+                        .removeSuffix("%")
+                        .trim()
+                        .toLongOrNull()
+                }
+            }
+
+    fun advice(trackClass: TrackClass): Advice = RemedialAdvisor.advise(AdviceRequest(defect, trackClass, value, sharpCurveOrTurnout, breakOut))
 
     fun chosenOption(trackClass: TrackClass): RemedialOption? {
         val opts = advice(trackClass).options
@@ -70,11 +82,12 @@ data class DraftDeviation(
     }
 
     /** What still blocks this deviation from being signed, or null when it is complete. */
-    fun problem(trackClass: TrackClass): String? = when {
-        defect.measure != null && value == null && !breakOut -> "Enter the ${defect.measure!!.prompt.lowercase()}"
-        chosenOption(trackClass) == null -> "Choose a remedial action"
-        else -> null
-    }
+    fun problem(trackClass: TrackClass): String? =
+        when {
+            defect.measure != null && value == null && !breakOut -> "Enter the ${defect.measure!!.prompt.lowercase()}"
+            chosenOption(trackClass) == null -> "Choose a remedial action"
+            else -> null
+        }
 
     fun toDeviation(trackClass: TrackClass): Deviation {
         val option = requireNotNull(chosenOption(trackClass)) { "No remedial action chosen" }
@@ -124,17 +137,29 @@ data class InspectionDraft(
             ?: TrackClass.CLASS_1
 
     /** Class at a milepost, for advice on a single deviation. */
-    fun classAt(ref: ReferenceData, milepost: Long): TrackClass =
+    fun classAt(
+        ref: ReferenceData,
+        milepost: Long,
+    ): TrackClass =
         ref.segments.firstOrNull { it.lineId == lineId && it.trackName == trackName && milepost in it.fromMp..it.toMp }?.trackClass
             ?: trackClass(ref)
 
-    fun problems(ref: ReferenceData): List<String> = buildList {
-        if (segmentIds.isEmpty()) add("Choose the segments this inspection covers")
-        if (tracksTraversed.isEmpty()) add("List the tracks traversed (213.233(b)(4))")
-        deviations.forEach { d -> d.problem(classAt(ref, d.milepost))?.let { add("MP ${tieplate.core.units.Milepost(d.milepost).format(2)} ${d.defect.title}: $it") } }
-    }
+    fun problems(ref: ReferenceData): List<String> =
+        buildList {
+            if (segmentIds.isEmpty()) add("Choose the segments this inspection covers")
+            if (tracksTraversed.isEmpty()) add("List the tracks traversed (213.233(b)(4))")
+            deviations.forEach { d ->
+                d.problem(classAt(ref, d.milepost))?.let { add("MP ${tieplate.core.units.Milepost(d.milepost).format(2)} ${d.defect.title}: $it") }
+            }
+        }
 
-    fun toPayload(ref: ReferenceData, inspector: Person, date: String, completedAt: String, appVersion: String): InspectionPayload {
+    fun toPayload(
+        ref: ReferenceData,
+        inspector: Person,
+        date: String,
+        completedAt: String,
+        appVersion: String,
+    ): InspectionPayload {
         val segs = segments(ref)
         val line = ref.lines.first { it.id == lineId }
         return InspectionPayload(

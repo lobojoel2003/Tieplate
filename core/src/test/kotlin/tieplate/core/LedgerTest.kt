@@ -25,7 +25,10 @@ class LedgerTest {
     private val key = SigningKey.generate(SecureRandom.getInstance("SHA1PRNG").apply { setSeed(42) })
     private val author = Person("u1", "Sam Ortega")
 
-    private fun payload(id: String, note: String = "ok") = buildJsonObject {
+    private fun payload(
+        id: String,
+        note: String = "ok",
+    ) = buildJsonObject {
         put("id", id)
         put("note", note)
         put("milepost", 4380)
@@ -33,11 +36,18 @@ class LedgerTest {
 
     @Test
     fun `canonical json sorts keys and escapes minimally`() {
-        val e = buildJsonObject {
-            put("b", 1)
-            put("a", "x\"y\n\u0001é")
-            put("c", buildJsonArray { add(JsonPrimitive(true)); add(JsonPrimitive(-3)) })
-        }
+        val e =
+            buildJsonObject {
+                put("b", 1)
+                put("a", "x\"y\n\u0001é")
+                put(
+                    "c",
+                    buildJsonArray {
+                        add(JsonPrimitive(true))
+                        add(JsonPrimitive(-3))
+                    },
+                )
+            }
         assertEquals("""{"a":"x\"y\n\u0001é","b":1,"c":[true,-3]}""", CanonicalJson.encode(e))
     }
 
@@ -95,11 +105,12 @@ class LedgerTest {
     @Test
     fun `a record removed from a device leaves a gap`() {
         var chain = DeviceChain("d")
-        val recs = (1..3).map { i ->
-            val (r, c) = Records.seal(RecordKind.INSPECTION, "r$i", "rr", author, key, chain, payload("r$i"), Instant.now())
-            chain = c
-            r
-        }
+        val recs =
+            (1..3).map { i ->
+                val (r, c) = Records.seal(RecordKind.INSPECTION, "r$i", "rr", author, key, chain, payload("r$i"), Instant.now())
+                chain = c
+                r
+            }
         val problems = Records.verifyDeviceChain(listOf(recs[0], recs[2]))
         assertTrue(problems.any { "Gap" in it }, problems.toString())
     }
@@ -107,9 +118,10 @@ class LedgerTest {
     @Test
     fun `server ledger detects edits and deletions`() {
         var prev: tieplate.core.ledger.LedgerEntry? = null
-        val entries = (1..4).map { i ->
-            Ledger.next(prev, "r$i", Hashing.sha256Hex("record $i"), "2026-12-15T13:0$i:00Z").also { prev = it }
-        }
+        val entries =
+            (1..4).map { i ->
+                Ledger.next(prev, "r$i", Hashing.sha256Hex("record $i"), "2026-12-15T13:0$i:00Z").also { prev = it }
+            }
         assertTrue(Ledger.verify(entries).ok)
         assertFalse(Ledger.verify(entries.filterNot { it.seq == 2L }).ok)
         val edited = entries.map { if (it.seq == 3L) it.copy(recordHash = Hashing.sha256Hex("forged")) else it }

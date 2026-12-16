@@ -37,7 +37,9 @@ public object Hashing {
 }
 
 /** An Ed25519 key pair as raw 32-byte keys. */
-public class SigningKey(public val privateKey: ByteArray) {
+public class SigningKey(
+    public val privateKey: ByteArray,
+) {
     init {
         require(privateKey.size == Ed25519PrivateKeyParameters.KEY_SIZE) { "Ed25519 private keys are 32 bytes" }
     }
@@ -50,8 +52,7 @@ public class SigningKey(public val privateKey: ByteArray) {
     public fun sign(message: ByteArray): ByteArray = Ed25519.sign(privateKey, message)
 
     public companion object {
-        public fun generate(random: SecureRandom = SecureRandom()): SigningKey =
-            SigningKey(Ed25519PrivateKeyParameters(random).encoded)
+        public fun generate(random: SecureRandom = SecureRandom()): SigningKey = SigningKey(Ed25519PrivateKeyParameters(random).encoded)
     }
 }
 
@@ -59,25 +60,33 @@ public class SigningKey(public val privateKey: ByteArray) {
 public object Ed25519 {
     public fun keyId(publicKey: ByteArray): String = Hashing.sha256Hex(publicKey).take(16)
 
-    public fun sign(privateKey: ByteArray, message: ByteArray): ByteArray {
+    public fun sign(
+        privateKey: ByteArray,
+        message: ByteArray,
+    ): ByteArray {
         val signer = Ed25519Signer()
         signer.init(true, Ed25519PrivateKeyParameters(privateKey, 0))
         signer.update(message, 0, message.size)
         return signer.generateSignature()
     }
 
-    public fun verify(publicKey: ByteArray, message: ByteArray, signature: ByteArray): Boolean = try {
-        if (publicKey.size != Ed25519PublicKeyParameters.KEY_SIZE || signature.size != 64) {
+    public fun verify(
+        publicKey: ByteArray,
+        message: ByteArray,
+        signature: ByteArray,
+    ): Boolean =
+        try {
+            if (publicKey.size != Ed25519PublicKeyParameters.KEY_SIZE || signature.size != 64) {
+                false
+            } else {
+                val verifier = Ed25519Signer()
+                verifier.init(false, Ed25519PublicKeyParameters(publicKey, 0))
+                verifier.update(message, 0, message.size)
+                verifier.verifySignature(signature)
+            }
+        } catch (_: IllegalArgumentException) {
             false
-        } else {
-            val verifier = Ed25519Signer()
-            verifier.init(false, Ed25519PublicKeyParameters(publicKey, 0))
-            verifier.update(message, 0, message.size)
-            verifier.verifySignature(signature)
         }
-    } catch (_: IllegalArgumentException) {
-        false
-    }
 
     public fun encode(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
 

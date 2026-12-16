@@ -46,9 +46,10 @@ data class ServerConfig(
 
 /** Version, CI build number and commit, written into the jar at build time. */
 object BuildInfo {
-    private val props = Properties().also { p ->
-        BuildInfo::class.java.getResourceAsStream("/tieplate/build-info.properties")?.use { p.load(it) }
-    }
+    private val props =
+        Properties().also { p ->
+            BuildInfo::class.java.getResourceAsStream("/tieplate/build-info.properties")?.use { p.load(it) }
+        }
     val version: String = props.getProperty("version", "dev")
     val buildNumber: String = props.getProperty("buildNumber", "0")
     val commit: String = props.getProperty("commit", "unknown")

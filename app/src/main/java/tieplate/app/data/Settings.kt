@@ -28,16 +28,19 @@ data class Session(
     enum class Mode { SERVER, DEMO }
 }
 
-class Settings(private val prefs: SharedPreferences) {
+class Settings(
+    private val prefs: SharedPreferences,
+) {
     private val json = Json { ignoreUnknownKeys = true }
     private val _session = MutableStateFlow(load())
     val session: StateFlow<Session?> = _session.asStateFlow()
 
     /** A random identifier for this installation; it names the device in its record chain. */
     val deviceId: String
-        get() = prefs.getString("device_id", null) ?: ("android-" + UUID.randomUUID()).also {
-            prefs.edit { putString("device_id", it) }
-        }
+        get() =
+            prefs.getString("device_id", null) ?: ("android-" + UUID.randomUUID()).also {
+                prefs.edit { putString("device_id", it) }
+            }
 
     var lastPulledSeq: Long
         get() = prefs.getLong("last_pulled_seq", 0)
@@ -58,7 +61,8 @@ class Settings(private val prefs: SharedPreferences) {
         _session.value = s
     }
 
-    private fun load(): Session? = prefs.getString("session", null)?.let {
-        runCatching { json.decodeFromString(Session.serializer(), it) }.getOrNull()
-    }
+    private fun load(): Session? =
+        prefs.getString("session", null)?.let {
+            runCatching { json.decodeFromString(Session.serializer(), it) }.getOrNull()
+        }
 }

@@ -22,7 +22,10 @@ object Passwords {
         return "\$argon2id\$v=19\$m=$MEMORY_KIB,t=$ITERATIONS,p=$PARALLELISM\$${b64.encodeToString(salt)}\$${b64.encodeToString(out)}"
     }
 
-    fun verify(password: String, stored: String): Boolean {
+    fun verify(
+        password: String,
+        stored: String,
+    ): Boolean {
         val parts = stored.split('$')
         if (parts.size != 6 || parts[1] != "argon2id") return false
         val params = parts[3].split(',').associate { it.substringBefore('=') to it.substringAfter('=').toInt() }
@@ -33,16 +36,25 @@ object Passwords {
     }
 
     /** Minimum policy: 10 characters. Long passphrases are better than complex short ones (NIST SP 800-63B). */
-    fun problem(password: String): String? = when {
-        password.length < 10 -> "Passwords must be at least 10 characters"
-        password.length > 256 -> "Passwords must be at most 256 characters"
-        else -> null
-    }
+    fun problem(password: String): String? =
+        when {
+            password.length < 10 -> "Passwords must be at least 10 characters"
+            password.length > 256 -> "Passwords must be at most 256 characters"
+            else -> null
+        }
 
-    private fun derive(password: String, salt: ByteArray, m: Int, t: Int, p: Int, len: Int): ByteArray {
+    private fun derive(
+        password: String,
+        salt: ByteArray,
+        m: Int,
+        t: Int,
+        p: Int,
+        len: Int,
+    ): ByteArray {
         val gen = Argon2BytesGenerator()
         gen.init(
-            Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
+            Argon2Parameters
+                .Builder(Argon2Parameters.ARGON2_id)
                 .withVersion(Argon2Parameters.ARGON2_VERSION_13)
                 .withMemoryAsKB(m)
                 .withIterations(t)
